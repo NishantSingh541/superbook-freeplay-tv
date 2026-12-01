@@ -263,14 +263,27 @@ export class CachedData {
     }
   }
 
+  // Videos currently downloading, by file path. A second request for the same video
+  // (e.g. a scheduled lesson and a Browse download of the same lesson) waits for the
+  // first one instead of downloading the same file again.
+  private static inFlight = new Map<string, Promise<void>>();
+
   static async load(file: MessageFileInterface, fileProgressCallback?: (progress: number) => void) {
     if (!file.url) return;
     let fullPath = this.getFilePath(file.url);
     fullPath = decodeURIComponent(fullPath);
-    const exists = await RNFS.exists(fullPath);
-    if (!exists) {
-      await this.download(file, fullPath, fileProgressCallback);
+    if (await RNFS.exists(fullPath)) return;
+
+    const running = this.inFlight.get(fullPath);
+    if (running) {
+      await running;
+      return;
     }
+    const job = this.download(file, fullPath, fileProgressCallback).finally(() => {
+      this.inFlight.delete(fullPath);
+    });
+    this.inFlight.set(fullPath, job);
+    await job;
   }
 
   private static async download(

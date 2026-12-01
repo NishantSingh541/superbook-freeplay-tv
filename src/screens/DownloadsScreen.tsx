@@ -20,6 +20,33 @@ type Props = {
 
 const cardNodes: Record<string, any> = {};
 
+// The same lesson can be downloaded more than once (from Browse and by a schedule,
+// or scheduled twice). Those records share the same video files, so show them as
+// ONE card. The card keeps the latest scheduled date; Delete removes every record.
+type MergedEntry = DownloadedItemInterface & { mergedEntries?: DownloadedItemInterface[] };
+
+const lessonSignature = (e: DownloadedItemInterface): string => {
+  const urls = (e.messageFiles || []).map((f: any) => f?.url).filter(Boolean).sort();
+  return urls.length ? urls.join("|") : e.downloadKey;
+};
+
+const mergeDuplicateLessons = (entries: DownloadedItemInterface[]): MergedEntry[] => {
+  const groups = new Map<string, DownloadedItemInterface[]>();
+  for (const e of entries) {
+    const key = lessonSignature(e);
+    const list = groups.get(key);
+    if (list) list.push(e); else groups.set(key, [e]);
+  }
+  return Array.from(groups.values()).map(group => {
+    if (group.length === 1) return group[0];
+    const newestFirst = [...group].sort((a, b) => (b.scheduledDate || "").localeCompare(a.scheduledDate || ""));
+    return { ...newestFirst[0], mergedEntries: group };
+  });
+};
+
+const entriesOf = (entry: DownloadedItemInterface): DownloadedItemInterface[] =>
+  (entry as MergedEntry).mergedEntries || [entry];
+
 type DownloadingItem = { downloadKey: string; title: string; image?: string; progress: number; filesCached?: number; filesTotal?: number };
 type PendingItem = { downloadKey: string; title: string; image?: string };
 
@@ -59,7 +86,7 @@ export const DownloadsScreen = (props: Props) => {
   const loadData = () => {
     setLoading(true);
     DownloadIndex.getVerifiedEntries(true).then(entries => {
-      setDownloads(entries);
+      setDownloads(mergeDuplicateLessons(entries));
       setLoading(false);
       const reopenKey = CachedData.reopenDownloadKey;
       if (reopenKey) {
@@ -69,7 +96,7 @@ export const DownloadsScreen = (props: Props) => {
       }
       // Older entries only have remote image URLs; save offline copies while online.
       ThumbnailCache.backfill(entries).then(changed => {
-        if (changed) DownloadIndex.getVerifiedEntries().then(setDownloads).catch(() => {});
+        if (changed) DownloadIndex.getVerifiedEntries().then(e => setDownloads(mergeDuplicateLessons(e))).catch(() => {});
       }).catch(() => {});
     }).catch(() => {
       setLoading(false);
@@ -93,12 +120,23 @@ export const DownloadsScreen = (props: Props) => {
         filesCached: v.filesCached,
         filesTotal: v.filesTotal
       }));
-      setDownloading(entries);
-      const pendingEntries = Object.entries(CachedData.pendingEntries).map(([downloadKey, v]) => ({
-        downloadKey,
-        title: v.title,
-        image: v.image
-      }));
+      // Same lesson downloading twice (e.g. Browse + schedule): show one card, highest progress.
+      const byTitle = new Map<string, DownloadingItem>();
+      for (const e of entries) {
+        const prev = byTitle.get(e.title);
+        if (!prev || (e.progress ?? 0) > (prev.progress ?? 0)) byTitle.set(e.title, e);
+      }
+      const downloadingList = Array.from(byTitle.values());
+      setDownloading(downloadingList);
+      const downloadingTitles = new Set(downloadingList.map(d => d.title));
+      const seenPending = new Set<string>();
+      const pendingEntries = Object.entries(CachedData.pendingEntries)
+        .map(([downloadKey, v]) => ({ downloadKey, title: v.title, image: v.image }))
+        .filter(p => {
+          if (downloadingTitles.has(p.title) || seenPending.has(p.title)) return false;
+          seenPending.add(p.title);
+          return true;
+        });
       setPending(pendingEntries);
       setLowStorage(CachedData.lowStorageNotice);
 
@@ -121,15 +159,22 @@ export const DownloadsScreen = (props: Props) => {
   };
 
   const handleDelete = async (entry: DownloadedItemInterface) => {
-    await DownloadIndex.deleteFiles(entry);
-    await DownloadIndex.removeEntry(entry.downloadKey);
-    setDownloads(prev => prev.filter(d => d.downloadKey !== entry.downloadKey));
-    if (pickerEntry?.downloadKey === entry.downloadKey) setPickerEntry(null);
+    const group = entriesOf(entry);
+    // Files shared with a record still in the list are kept until the last one is removed.
+    for (const e of group) {
+      await DownloadIndex.deleteFiles(e);
+      await DownloadIndex.removeEntry(e.downloadKey);
+    }
+    const removed = new Set(group.map(e => e.downloadKey));
+    setDownloads(prev => prev.filter(d => !entriesOf(d).some(e => removed.has(e.downloadKey))));
+    if (pickerEntry && removed.has(pickerEntry.downloadKey)) setPickerEntry(null);
   };
 
   // A current/upcoming scheduled lesson is downloaded again automatically by
   // the auto-download, so deleting it only helps if auto-download is turned off.
-  const isScheduledLesson = (entry: DownloadedItemInterface) => {
+  const isScheduledLesson = (entry: DownloadedItemInterface): boolean => {
+    const group = entriesOf(entry);
+    if (group.length > 1) return group.some(e => isScheduledLesson(e));
     if (entry.source !== "cbn-schedule") return false;
     if ((CachedData.scheduledDownloadKeys || []).includes(entry.downloadKey)) return true;
     const d = new Date();

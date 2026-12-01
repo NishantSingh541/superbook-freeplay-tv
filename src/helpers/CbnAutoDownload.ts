@@ -248,9 +248,15 @@ export class CbnAutoDownload {
           console.log(`[CbnAutoDownload] schedule ${entry.id} files already on disk, added to this account's downloads`);
         } else {
           const existing = mine.find(e => e.downloadKey === downloadKey);
-          if (existing && !existing.scheduledDate && entry.schedule_date) {
-            await DownloadIndex.addEntry({ ...existing, scheduledDate: entry.schedule_date, category: existing.category ?? entry.category });
-            console.log(`[CbnAutoDownload] schedule ${entry.id} already cached, added its scheduled date`);
+          if (existing && entry.schedule_date && (existing.scheduledDate !== entry.schedule_date || existing.title !== entry.lesson_title)) {
+            // Schedule was edited on the website (new date or title): keep the card in sync.
+            await DownloadIndex.addEntry({
+              ...existing,
+              title: entry.lesson_title || existing.title,
+              scheduledDate: entry.schedule_date,
+              category: entry.category ?? existing.category
+            });
+            console.log(`[CbnAutoDownload] schedule ${entry.id} already cached, updated its date/title to ${entry.schedule_date}`);
           } else {
             console.log(`[CbnAutoDownload] schedule ${entry.id} already fully cached, skipping`);
           }
@@ -359,7 +365,17 @@ export class CbnAutoDownload {
         // Rule 1: schedule-tied.
         const scheduleId = entry.downloadKey.split(":")[1];
         const schedule = scheduleId ? scheduleById.get(scheduleId) : undefined;
-        if (!schedule) continue;
+        if (!schedule) {
+          // Schedule no longer exists on the website (deleted or replaced by the leader).
+          // Only act when the server really returned the schedule list, so a temporary
+          // server error (empty list) can never wipe downloads.
+          if (schedules.length > 0) {
+            console.log(`[CbnAutoDownload] Deleting download whose schedule was removed on the website: "${entry.title}"`);
+            await DownloadIndex.deleteFiles(entry);
+            await DownloadIndex.removeEntry(entry.downloadKey);
+          }
+          continue;
+        }
         if (schedule.is_current) continue;
         if (schedule.schedule_date >= today) continue;
 
