@@ -1,0 +1,53 @@
+/**
+ * Tracks whether this TV's sign-in is still accepted by the Superbook server.
+ *
+ * Every API call to /wp-json/superbook/v1/ goes through fetch, so we watch the
+ * responses: a 401 means the token was rejected (expired, revoked, or the account
+ * was removed); any successful response means the sign-in works again.
+ * Pairing calls (/auth/...) are ignored.
+ */
+type Listener = (expired: boolean) => void;
+
+const API_MARKER = "/wp-json/superbook/v1/";
+
+export class AuthStatus {
+  static expired = false;
+  private static listeners = new Set<Listener>();
+  private static installed = false;
+
+  static subscribe(listener: Listener): () => void {
+    AuthStatus.listeners.add(listener);
+    return () => { AuthStatus.listeners.delete(listener); };
+  }
+
+  static set(expired: boolean): void {
+    if (AuthStatus.expired === expired) return;
+    AuthStatus.expired = expired;
+    if (expired) console.warn("[AuthStatus] Server rejected this TV's sign-in (401) - showing Reconnect");
+    else console.log("[AuthStatus] Sign-in accepted again");
+    AuthStatus.listeners.forEach(l => { try { l(expired); } catch { /* ignore */ } });
+  }
+
+  /** Wrap global fetch once so every Superbook API response updates the status. */
+  static installFetchWatcher(): void {
+    if (AuthStatus.installed) return;
+    const g: any = globalThis as any;
+    const original = g.fetch;
+    if (typeof original !== "function") return;
+    AuthStatus.installed = true;
+
+    g.fetch = async (input: any, init?: any) => {
+      const res = await original(input, init);
+      try {
+        const url: string = typeof input === "string" ? input : (input && input.url) || "";
+        if (url.includes(API_MARKER) && !url.includes(API_MARKER + "auth/")) {
+          if (res.status === 401) AuthStatus.set(true);
+          else if (res.ok) AuthStatus.set(false);
+        }
+      } catch {
+        // never let the watcher break a request
+      }
+      return res;
+    };
+  }
+}

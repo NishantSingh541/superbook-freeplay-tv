@@ -7,7 +7,7 @@ import {
   useTVEventHandler
 } from "react-native";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CachedData, Styles, Colors, ProviderSettingsHelper } from "../helpers";
 import { SoundHelper } from "../helpers/SoundHelper";
@@ -17,6 +17,11 @@ import { isLocked, lockedProviderId } from "../branding";
 import { ProviderAuthHelper } from "../helpers";
 import { FreePlayLogo } from "../components";
 import { StorageWarningBanner } from "../components/StorageWarningBanner";
+import { ReconnectPanel } from "../components/ReconnectPanel";
+import { AuthStatus } from "../helpers/AuthStatus";
+
+// Watch every Superbook API response for 401 (sign-in no longer valid).
+AuthStatus.installFetchWatcher();
 import { ScheduledLessonDialogHost } from "../components/ScheduledLessonDialog";
 
 type Props = {
@@ -38,6 +43,10 @@ export const NavWrapper = (props: Props) => {
   const sidebarMounted = useRef(false);
   const lastScreenRef = useRef(CachedData.currentScreen);
   const lastLeftAtRef = useRef(0);
+  const [authExpired, setAuthExpired] = useState(AuthStatus.expired);
+  useEffect(() => AuthStatus.subscribe(setAuthExpired), []);
+  // Screens that need the server; Downloads, Account and pairing stay usable.
+  const reconnectScreens = ["cbnToday", "contentBrowser", "planDownload"];
   // Time of the last D-pad LEFT press. The sidebar only opens from focus if LEFT was just pressed.
   const lastLeftPressAtRef = useRef(0);
 
@@ -367,6 +376,12 @@ export const NavWrapper = (props: Props) => {
             backgroundColor: "transparent"
           }}>
           {props.screen}
+          {authExpired && reconnectScreens.includes(CachedData.currentScreen) && (
+            <ReconnectPanel
+              onReconnect={() => props.navigateTo("providerDeviceAuth", { providerId: "cbn" })}
+              onOpenDownloads={() => props.navigateTo("downloads")}
+            />
+          )}
           {CachedData.currentScreen !== "player" && <StorageWarningBanner />}
           <ScheduledLessonDialogHost />
         </View>

@@ -5,6 +5,7 @@ import { DimensionHelper } from "../helpers/DimensionHelper";
 import { Colors } from "../helpers";
 import { decodeEntities, formatLongDate } from "../helpers/TextHelper";
 import { AccountInfo, AccountInfoHelper } from "../helpers/AccountInfoHelper";
+import { AuthStatus } from "../helpers/AuthStatus";
 
 // The Account screen can be seen by everyone in a classroom. Set to false to show
 // the email masked (e.g. j***@gmail.com).
@@ -49,6 +50,8 @@ type Props = {
 export const AccountDetailsCard = ({ providerId = "cbn", membershipActive }: Props) => {
   const { t } = useTranslation();
   const [info, setInfo] = useState<AccountInfo | null>(AccountInfoHelper.cached);
+  const [authExpired, setAuthExpired] = useState(AuthStatus.expired);
+  useEffect(() => AuthStatus.subscribe(setAuthExpired), []);
 
   useEffect(() => {
     let alive = true;
@@ -86,10 +89,13 @@ export const AccountDetailsCard = ({ providerId = "cbn", membershipActive }: Pro
     details.push([t("providerSettings.account.managedBy", "Managed by"), safeDecode(info.managed_by)]);
   }
 
-  const statusColor = membershipActive ? GREEN : RED;
-  const statusText = membershipActive
-    ? t("providerSettings.account.statusActive", "Active")
-    : t("providerSettings.account.statusInactive", "Inactive");
+  const AMBER = "#f59e0b";
+  const statusColor = authExpired ? AMBER : membershipActive ? GREEN : RED;
+  const statusText = authExpired
+    ? t("providerSettings.account.statusReconnect", "Reconnect needed")
+    : membershipActive
+      ? t("providerSettings.account.statusActive", "Active")
+      : t("providerSettings.account.statusInactive", "Inactive");
 
   const avatarSize = DimensionHelper.wp("4.2%");
 
@@ -165,7 +171,7 @@ export const AccountDetailsCard = ({ providerId = "cbn", membershipActive }: Pro
             borderRadius: 999,
             borderWidth: 1.5,
             borderColor: statusColor,
-            backgroundColor: membershipActive ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)"
+            backgroundColor: authExpired ? "rgba(245,158,11,0.12)" : membershipActive ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)"
           }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: statusColor, marginRight: 8 }} />
           <Text style={{ color: statusColor, fontSize: DimensionHelper.wp("1.2%"), fontWeight: "700" }}>
