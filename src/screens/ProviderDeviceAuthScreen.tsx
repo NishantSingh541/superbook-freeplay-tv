@@ -21,6 +21,11 @@ import { getProvider } from "../providers";
 import QRCode from "react-native-qrcode-svg";
 import { PairingCode } from "../components";
 import { StorageKeys } from "../helpers/StorageKeys";
+import { TimeoutHelper } from "../helpers/TimeoutHelper";
+
+// A dropped network can leave the code request hanging with no answer;
+// give up after this long and show the retry screen instead of a spinner.
+const DEVICE_CODE_TIMEOUT_MS = 15000;
 
 const deviceFlowHelper = new DeviceFlowHelper();
 
@@ -108,7 +113,13 @@ export const ProviderDeviceAuthScreen = (props: Props) => {
         return;
       }
 
-      const deviceAuth = await provider.initiateDeviceFlow();
+      let deviceAuth: DeviceAuthorizationResponse | null = null;
+      try {
+        deviceAuth = await TimeoutHelper.withTimeout(provider.initiateDeviceFlow(), DEVICE_CODE_TIMEOUT_MS, "requesting a pairing code");
+      } catch (timeoutError) {
+        console.warn("[DeviceAuth]", timeoutError);
+      }
+      if (currentGeneration !== pollGenerationRef.current) return;
 
       if (!deviceAuth) {
         setFlowState({
