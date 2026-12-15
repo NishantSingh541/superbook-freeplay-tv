@@ -4,6 +4,7 @@ import { MessageFileInterface, CurrentPlan } from "@churchapps/content-providers
 export type ProviderSettings = { libraryEnabled: boolean; cbnAutoDownloadEnabled?: boolean };
 import RNFS from "react-native-fs";
 import * as Sentry from "@sentry/react-native";
+import { StorageKeys, getSiteDownloadDir } from "./StorageKeys";
 
 export class CachedData {
   static messageFiles: MessageFileInterface[];
@@ -198,7 +199,8 @@ export class CachedData {
     // videos are meant to be reliably available offline, so they live here
     // instead. See CachedData.migrateCacheToDocuments() for the one-time
     // migration of anything downloaded before this change.
-    let fullPath = RNFS.DocumentDirectoryPath + "/" + parts.join("/");
+    // A3: each site keeps its videos in its own folder: <documents>/<site id>/...
+    let fullPath = getSiteDownloadDir() + "/" + parts.join("/");
     // External video URLs from lessons.church have no file extension (e.g. /externalVideos/download/9DgTnt_fXPu).
     // iOS AVFoundation needs a file extension to detect the media format, so append .mp4.
     const lastSegment = parts[parts.length - 1] || "";
@@ -220,7 +222,7 @@ export class CachedData {
   static async migrateCacheToDocuments(): Promise<void> {
     try {
       const allKeys = await AsyncStorage.getAllKeys();
-      const downloadIndexKeys = allKeys.filter(k => k.startsWith("downloadIndex_"));
+      const downloadIndexKeys = allKeys.filter(k => k.startsWith(StorageKeys.downloadIndexPrefix()));
 
       for (const key of downloadIndexKeys) {
         const raw = await AsyncStorage.getItem(key);
@@ -237,7 +239,8 @@ export class CachedData {
           for (const f of entry.messageFiles || []) {
             if (!f.url) continue;
             const newPath = decodeURIComponent(this.getFilePath(f.url));
-            const oldPath = newPath.replace(RNFS.DocumentDirectoryPath, RNFS.CachesDirectoryPath);
+            const siteDir = getSiteDownloadDir();
+            const oldPath = newPath.startsWith(siteDir) ? RNFS.CachesDirectoryPath + newPath.slice(siteDir.length) : newPath;
             if (oldPath === newPath) continue;
 
             try {

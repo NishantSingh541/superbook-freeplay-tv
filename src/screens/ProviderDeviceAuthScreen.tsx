@@ -20,6 +20,7 @@ import LinearGradient from "react-native-linear-gradient";
 import { getProvider } from "../providers";
 import QRCode from "react-native-qrcode-svg";
 import { PairingCode } from "../components";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 const deviceFlowHelper = new DeviceFlowHelper();
 
@@ -215,8 +216,8 @@ export const ProviderDeviceAuthScreen = (props: Props) => {
       if (planTypeId) {
         CachedData.providerId = props.providerId;
         CachedData.pairingData = { planTypeId };
-        await CachedData.setAsyncStorage("providerId", props.providerId);
-        await CachedData.setAsyncStorage("pairingData", CachedData.pairingData);
+        await CachedData.setAsyncStorage(StorageKeys.providerId(), props.providerId);
+        await CachedData.setAsyncStorage(StorageKeys.pairingData(), CachedData.pairingData);
         provider?.setPairingData?.(CachedData.pairingData);
       }
 

@@ -8,6 +8,7 @@ import { getProvider } from "../providers";
 import { DimensionHelper } from "../helpers/DimensionHelper";
 import LinearGradient from "react-native-linear-gradient";
 import { PairingCode } from "../components";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 type Props = {
   navigateTo(page: string): void;
@@ -114,8 +115,8 @@ export const PlanPairingScreen = (props: Props) => {
         if (status.paired && status.contentType) {
           CachedData.providerId = status.contentType;
           CachedData.pairingData = status.contentId ? { planTypeId: status.contentId } : null;
-          await CachedData.setAsyncStorage("providerId", CachedData.providerId);
-          await CachedData.setAsyncStorage("pairingData", CachedData.pairingData);
+          await CachedData.setAsyncStorage(StorageKeys.providerId(), CachedData.providerId);
+          await CachedData.setAsyncStorage(StorageKeys.pairingData(), CachedData.pairingData);
           const provider = getProvider(CachedData.providerId);
           provider?.setPairingData?.(CachedData.pairingData);
           pollGenerationRef.current += 1;

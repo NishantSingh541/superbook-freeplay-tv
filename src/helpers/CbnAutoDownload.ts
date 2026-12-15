@@ -41,10 +41,8 @@ const toMessageFile = (f: ContentFile) => ({
  * banner tells the user. Normal UC-D-04 retention cleanup still runs.
  */
 import { ThumbnailCache } from "./ThumbnailCache";
+import { StorageKeys } from "./StorageKeys";
 
-const LAST_IDENTITY_KEY = "cbn_last_identity";
-const FAILURE_TRACKING_KEY = "cbn_download_failures";
-const CACHE_MIGRATION_FLAG_KEY = "cache_to_documents_migrated_v1";
 const BASE_RETRY_DELAY_MS = 30 * 1000; // 30s
 const MAX_RETRY_DELAY_MS = 60 * 60 * 1000; // 1 hour ceiling
 const MAX_TRACKED_ATTEMPTS = 6; // caps how far the exponential backoff grows
@@ -71,7 +69,7 @@ export class CbnAutoDownload {
   static async clearDownloadsIfIdentityChanged(newAuth: ContentProviderAuthData): Promise<void> {
     if (newAuth.userId === undefined) return; // backend didn't send identity — nothing to compare
 
-    const stored = await CachedData.getAsyncStorage(LAST_IDENTITY_KEY);
+    const stored = await CachedData.getAsyncStorage(StorageKeys.lastIdentity());
     const newIdentity = { userId: newAuth.userId, groupId: newAuth.groupId ?? null };
 
     const changed = !stored || stored.userId !== newIdentity.userId || stored.groupId !== newIdentity.groupId;
@@ -82,11 +80,11 @@ export class CbnAutoDownload {
       );
     }
 
-    await CachedData.setAsyncStorage(LAST_IDENTITY_KEY, newIdentity);
+    await CachedData.setAsyncStorage(StorageKeys.lastIdentity(), newIdentity);
   }
 
   private static async getFailureMap(): Promise<Record<string, FailureRecord>> {
-    const data = await CachedData.getAsyncStorage(FAILURE_TRACKING_KEY);
+    const data = await CachedData.getAsyncStorage(StorageKeys.downloadFailures());
     return data && typeof data === "object" ? data : {};
   }
 
@@ -96,7 +94,7 @@ export class CbnAutoDownload {
     const attempts = Math.min((prev?.attempts ?? 0) + 1, MAX_TRACKED_ATTEMPTS);
     const delay = Math.min(BASE_RETRY_DELAY_MS * Math.pow(2, attempts - 1), MAX_RETRY_DELAY_MS);
     map[downloadKey] = { attempts, nextRetryAt: Date.now() + delay };
-    await CachedData.setAsyncStorage(FAILURE_TRACKING_KEY, map);
+    await CachedData.setAsyncStorage(StorageKeys.downloadFailures(), map);
     console.log(`[CbnAutoDownload] Recorded failure for ${downloadKey} (attempt ${attempts}), next retry in ${Math.round(delay / 1000)}s`);
   }
 
@@ -104,7 +102,7 @@ export class CbnAutoDownload {
     const map = await this.getFailureMap();
     if (map[downloadKey]) {
       delete map[downloadKey];
-      await CachedData.setAsyncStorage(FAILURE_TRACKING_KEY, map);
+      await CachedData.setAsyncStorage(StorageKeys.downloadFailures(), map);
     }
   }
 
@@ -143,11 +141,11 @@ export class CbnAutoDownload {
 
     running = true;
     try {
-      const alreadyMigrated = await CachedData.getAsyncStorage(CACHE_MIGRATION_FLAG_KEY);
+      const alreadyMigrated = await CachedData.getAsyncStorage(StorageKeys.cacheMigrationFlag);
       if (!alreadyMigrated) {
         console.log("[CbnAutoDownload] Running one-time cache-to-persistent-storage migration");
         await CachedData.migrateCacheToDocuments();
-        await CachedData.setAsyncStorage(CACHE_MIGRATION_FLAG_KEY, true);
+        await CachedData.setAsyncStorage(StorageKeys.cacheMigrationFlag, true);
       }
 
       const provider = getProvider(CBN_PROVIDER_ID);

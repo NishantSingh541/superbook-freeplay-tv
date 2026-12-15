@@ -1,13 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CachedData, ProviderSettings } from "./CachedData";
 import { PlanSync } from "./PlanSync";
-
-const SETTINGS_KEY = "provider_settings";
+import { StorageKeys } from "./StorageKeys";
 
 export class ProviderSettingsHelper {
   static async loadAll(): Promise<Record<string, ProviderSettings>> {
     try {
-      const data = await AsyncStorage.getItem(SETTINGS_KEY);
+      const data = await AsyncStorage.getItem(StorageKeys.providerSettings());
       const settings = data ? (JSON.parse(data) as Record<string, ProviderSettings>) : {};
       CachedData.providerSettings = settings;
       return settings;
@@ -20,7 +19,7 @@ export class ProviderSettingsHelper {
 
   private static async persist(settings: Record<string, ProviderSettings>) {
     CachedData.providerSettings = settings;
-    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    await AsyncStorage.setItem(StorageKeys.providerSettings(), JSON.stringify(settings));
   }
 
   static getLibraryEnabledSync(providerId: string): boolean {
@@ -93,15 +92,15 @@ export class ProviderSettingsHelper {
   static async setAutoDownloadEnabled(providerId: string, enabled: boolean): Promise<void> {
     if (enabled) {
       CachedData.providerId = providerId;
-      await CachedData.setAsyncStorage("providerId", providerId);
+      await CachedData.setAsyncStorage(StorageKeys.providerId(), providerId);
       PlanSync.syncCurrentPlan();
     } else if (CachedData.providerId === providerId) {
       CachedData.providerId = null;
       CachedData.currentPlan = null;
       CachedData.messageFiles = [];
-      await AsyncStorage.removeItem("providerId");
-      await AsyncStorage.removeItem("currentPlan");
-      await AsyncStorage.removeItem("messageFiles");
+      await AsyncStorage.removeItem(StorageKeys.providerId());
+      await AsyncStorage.removeItem(StorageKeys.currentPlan());
+      await AsyncStorage.removeItem(StorageKeys.messageFiles());
     }
   }
 }

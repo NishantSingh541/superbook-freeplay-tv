@@ -6,6 +6,7 @@
  *    unique, addresses are https, and the default site is enabled.
  * 2. Fails if any Superbook site domain appears in app code outside
  *    src/sites/. Every address must come from getActiveSite().
+ * 3. Fails if a storage call uses a literal key instead of StorageKeys.
  *
  * Exit code 1 on any problem, so it can run in CI or before a release build.
  */
@@ -83,6 +84,16 @@ for (const file of files) {
   fs.readFileSync(file, "utf8").split("\n").forEach((line, i) => {
     const m = line.match(domainRe);
     if (m) problems.push(`${path.relative(root, file)}:${i + 1}: site address "${m[2]}" outside src/sites (use getActiveSite())`);
+  });
+}
+
+// ---- 3. storage keys only from StorageKeys (A3) --------------------------
+// A literal key passed straight to storage would skip the site prefix.
+const literalKeyRe = /(?:AsyncStorage\.(?:getItem|setItem|removeItem)|CachedData\.(?:get|set)AsyncStorage)\(\s*["'`]/;
+for (const file of files) {
+  if (file.endsWith(path.join("helpers", "StorageKeys.ts"))) continue;
+  fs.readFileSync(file, "utf8").split("\n").forEach((line, i) => {
+    if (literalKeyRe.test(line)) problems.push(`${path.relative(root, file)}:${i + 1}: literal storage key (use StorageKeys)`);
   });
 }
 

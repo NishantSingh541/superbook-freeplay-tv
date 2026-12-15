@@ -4,6 +4,7 @@ import { ProviderAuthHelper } from "./ProviderAuthHelper";
 import { StorageManager } from "./StorageManager";
 import { DownloadIndex } from "./DownloadIndex";
 import { getProvider } from "../providers";
+import { StorageKeys } from "./StorageKeys";
 
 let syncing = false;
 
@@ -38,10 +39,10 @@ export class PlanSync {
       if (!planChanged(CachedData.currentPlan, newPlan)) return;
 
       CachedData.currentPlan = newPlan;
-      await CachedData.setAsyncStorage("currentPlan", newPlan);
+      await CachedData.setAsyncStorage(StorageKeys.currentPlan(), newPlan);
       const files = newPlan.files || [];
       CachedData.messageFiles = files;
-      await CachedData.setAsyncStorage("messageFiles", files);
+      await CachedData.setAsyncStorage(StorageKeys.messageFiles(), files);
 
       const downloadKey = DownloadIndex.generateKey("plan", { planId: newPlan.id, contentPath: newPlan.id });
       await StorageManager.ensureFreeSpace([downloadKey]);

@@ -2,8 +2,8 @@ import { CachedData } from "./CachedData";
 import { ProviderAuthHelper } from "./ProviderAuthHelper";
 import { TimeoutHelper } from "./TimeoutHelper";
 import { getActiveSite } from "../sites";
+import { StorageKeys } from "./StorageKeys";
 
-const STORAGE_KEY = "cbn_account_info";
 
 export type AccountInfo = {
   display_name: string;
@@ -26,7 +26,7 @@ export class AccountInfoHelper {
   static async loadCached(): Promise<AccountInfo | null> {
     if (!AccountInfoHelper.cached) {
       try {
-        const saved = await CachedData.getAsyncStorage(STORAGE_KEY);
+        const saved = await CachedData.getAsyncStorage(StorageKeys.accountInfo());
         if (saved && typeof saved === "object") AccountInfoHelper.cached = saved as AccountInfo;
       } catch {
         // ignore — nothing saved yet
@@ -69,7 +69,7 @@ export class AccountInfoHelper {
         managed_by: typeof d?.managed_by === "string" && d.managed_by ? d.managed_by : null
       };
       AccountInfoHelper.cached = info;
-      await CachedData.setAsyncStorage(STORAGE_KEY, info);
+      await CachedData.setAsyncStorage(StorageKeys.accountInfo(), info);
       return info;
     } catch (e) {
       console.log("[AccountInfo] refresh failed:", e);
@@ -80,7 +80,7 @@ export class AccountInfoHelper {
   static async clear(): Promise<void> {
     AccountInfoHelper.cached = null;
     try {
-      await CachedData.setAsyncStorage(STORAGE_KEY, null);
+      await CachedData.setAsyncStorage(StorageKeys.accountInfo(), null);
     } catch {
       // ignore
     }

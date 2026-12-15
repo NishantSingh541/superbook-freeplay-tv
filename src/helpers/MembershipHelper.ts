@@ -1,9 +1,8 @@
 import { CachedData } from "./CachedData";
 import { ProviderAuthHelper } from "./ProviderAuthHelper";
 import { getActiveSite } from "../sites";
+import { StorageKeys } from "./StorageKeys";
 
-const LAST_CHECK_KEY = "cbn_membership_last_check";
-const STATUS_KEY = "cbn_membership_active";
 const CHECK_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
 
 /**
@@ -23,7 +22,7 @@ export class MembershipHelper {
    * wrongly block a brand-new, presumably-active member.
    */
   static async loadCachedStatus(): Promise<boolean> {
-    const stored = await CachedData.getAsyncStorage(STATUS_KEY);
+    const stored = await CachedData.getAsyncStorage(StorageKeys.membershipActive());
     const active = stored === undefined || stored === null ? true : !!stored;
     CachedData.setMembershipActive(active);
     return active;
@@ -55,8 +54,8 @@ export class MembershipHelper {
       const active = !!data.active;
 
       CachedData.setMembershipActive(active);
-      await CachedData.setAsyncStorage(STATUS_KEY, active);
-      await CachedData.setAsyncStorage(LAST_CHECK_KEY, Date.now());
+      await CachedData.setAsyncStorage(StorageKeys.membershipActive(), active);
+      await CachedData.setAsyncStorage(StorageKeys.membershipLastCheck(), Date.now());
 
       console.log(`[MembershipHelper] Checked — active=${active}`);
       return active;
@@ -68,7 +67,7 @@ export class MembershipHelper {
 
   /** Only actually hits the network if the last check was 24+ hours ago. */
   static async checkIfDue(providerId: string): Promise<void> {
-    const lastCheck = await CachedData.getAsyncStorage(LAST_CHECK_KEY);
+    const lastCheck = await CachedData.getAsyncStorage(StorageKeys.membershipLastCheck());
     const dueNow = !lastCheck || (Date.now() - lastCheck) >= CHECK_INTERVAL_MS;
     if (dueNow) {
       await this.checkStatus(providerId);
