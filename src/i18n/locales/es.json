@@ -137,11 +137,7 @@
       "label": "Descargar Automáticamente la Lección de Hoy"
     },
     "disconnect": "Desconectar",
-    "header": "Configuración del Proveedor",
-    "library": {
-      "description": "Mostrar la biblioteca de contenido de este proveedor en el menú",
-      "label": "Explorar Biblioteca"
-    }
+    "header": "Configuración del Proveedor"
   },
   "providers": {
     "comingSoonAlert": {

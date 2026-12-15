@@ -137,11 +137,7 @@
       "label": "Bugünün Dersini Otomatik İndir"
     },
     "disconnect": "Bağlantıyı Kes",
-    "header": "Sağlayıcı Ayarları",
-    "library": {
-      "description": "Bu sağlayıcının içerik kitaplığını menüde göster",
-      "label": "Kitaplığa Göz At"
-    }
+    "header": "Sağlayıcı Ayarları"
   },
   "providers": {
     "comingSoonAlert": {

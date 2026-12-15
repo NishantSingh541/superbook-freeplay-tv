@@ -137,11 +137,7 @@
       "label": "Automatycznie Pobierz Dzisiejszą Lekcję"
     },
     "disconnect": "Rozłącz",
-    "header": "Ustawienia Dostawcy",
-    "library": {
-      "description": "Pokaż bibliotekę treści tego dostawcy w menu",
-      "label": "Przeglądaj Bibliotekę"
-    }
+    "header": "Ustawienia Dostawcy"
   },
   "providers": {
     "comingSoonAlert": {

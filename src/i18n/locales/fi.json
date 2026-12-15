@@ -137,11 +137,7 @@
       "label": "Lataa Päivän Oppitunti Automaattisesti"
     },
     "disconnect": "Katkaise Yhteys",
-    "header": "Palveluntarjoajan Asetukset",
-    "library": {
-      "description": "Näytä tämän palveluntarjoajan sisältökirjasto valikossa",
-      "label": "Selaa Kirjastoa"
-    }
+    "header": "Palveluntarjoajan Asetukset"
   },
   "providers": {
     "comingSoonAlert": {

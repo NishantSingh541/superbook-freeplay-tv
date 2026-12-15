@@ -137,11 +137,7 @@
       "label": "Unduh Otomatis Pelajaran Hari Ini"
     },
     "disconnect": "Putuskan Sambungan",
-    "header": "Pengaturan Penyedia",
-    "library": {
-      "description": "Tampilkan pustaka konten penyedia ini di menu",
-      "label": "Jelajahi Pustaka"
-    }
+    "header": "Pengaturan Penyedia"
   },
   "providers": {
     "comingSoonAlert": {

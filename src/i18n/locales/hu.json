@@ -137,11 +137,7 @@
       "label": "Mai Lecke Automatikus Letöltése"
     },
     "disconnect": "Kapcsolat Bontása",
-    "header": "Szolgáltató Beállításai",
-    "library": {
-      "description": "Mutassa a szolgáltató tartalomkönyvtárát a menüben",
-      "label": "Könyvtár Böngészése"
-    }
+    "header": "Szolgáltató Beállításai"
   },
   "providers": {
     "comingSoonAlert": {

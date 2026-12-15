@@ -137,11 +137,7 @@
       "label": "Awtomatikong I-download ang Aralin Ngayong Araw"
     },
     "disconnect": "Idiskonekta",
-    "header": "Mga Setting ng Provider",
-    "library": {
-      "description": "Ipakita ang library ng nilalaman ng provider na ito sa menu",
-      "label": "Mag-browse ng Library"
-    }
+    "header": "Mga Setting ng Provider"
   },
   "providers": {
     "comingSoonAlert": {

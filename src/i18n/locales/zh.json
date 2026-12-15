@@ -137,11 +137,7 @@
       "label": "自动下载今日课程"
     },
     "disconnect": "断开连接",
-    "header": "提供商设置",
-    "library": {
-      "description": "在菜单中显示此提供商的内容库",
-      "label": "浏览资料库"
-    }
+    "header": "提供商设置"
   },
   "providers": {
     "comingSoonAlert": {

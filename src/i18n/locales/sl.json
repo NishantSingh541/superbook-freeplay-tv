@@ -137,11 +137,7 @@
       "label": "Samodejno Prenesi Današnjo Lekcijo"
     },
     "disconnect": "Prekini Povezavo",
-    "header": "Nastavitve Ponudnika",
-    "library": {
-      "description": "Prikaži knjižnico vsebine tega ponudnika v meniju",
-      "label": "Prebrskaj Knjižnico"
-    }
+    "header": "Nastavitve Ponudnika"
   },
   "providers": {
     "comingSoonAlert": {

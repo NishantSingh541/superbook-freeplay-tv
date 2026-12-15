@@ -137,11 +137,7 @@
       "label": "Ladda Ner Dagens Lektion Automatiskt"
     },
     "disconnect": "Koppla Från",
-    "header": "Leverantörsinställningar",
-    "library": {
-      "description": "Visa denna leverantörs innehållsbibliotek i menyn",
-      "label": "Bläddra i Biblioteket"
-    }
+    "header": "Leverantörsinställningar"
   },
   "providers": {
     "comingSoonAlert": {
