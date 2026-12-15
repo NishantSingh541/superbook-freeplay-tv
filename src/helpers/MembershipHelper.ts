@@ -1,7 +1,7 @@
 import { CachedData } from "./CachedData";
 import { ProviderAuthHelper } from "./ProviderAuthHelper";
+import { getActiveSite } from "../sites";
 
-const API_BASE = "https://learn.superbookacademy.com/wp-json/superbook/v1";
 const LAST_CHECK_KEY = "cbn_membership_last_check";
 const STATUS_KEY = "cbn_membership_active";
 const CHECK_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
@@ -39,7 +39,7 @@ export class MembershipHelper {
       const auth = await ProviderAuthHelper.refreshIfNeeded(providerId);
       if (!auth) return null;
 
-      const response = await fetch(`${API_BASE}/membership-status`, {
+      const response = await fetch(`${getActiveSite().apiBase}/membership-status`, {
         method: "GET",
         headers: {
           Authorization: `${auth.token_type || "Bearer"} ${auth.access_token}`

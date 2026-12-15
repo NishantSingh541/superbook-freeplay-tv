@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { DimensionHelper } from "../helpers/DimensionHelper";
 import { Colors } from "../helpers";
 import { AccountInfo, AccountInfoHelper } from "../helpers/AccountInfoHelper";
-import { getProvider } from "../providers";
+import { getActiveSite } from "../sites";
 
 type ShowArgs = {
   title?: string;
@@ -30,11 +30,9 @@ export const ScheduledLessonDialog = {
   }
 };
 
-/** "https://site/wp-json/superbook/v1" -> "https://site/course-scheduler/" (dev or live, automatically). */
+/** The active site's scheduler page: <siteUrl>/course-scheduler/ */
 const getSchedulerUrl = (): string | null => {
-  const apiBase: string | undefined = (getProvider("cbn") as any)?.config?.apiBase;
-  if (!apiBase) return null;
-  const site = apiBase.split("/wp-json")[0].replace(/\/+$/, "");
+  const site = getActiveSite().siteUrl.replace(/\/+$/, "");
   return site ? `${site}/course-scheduler/` : null;
 };
 

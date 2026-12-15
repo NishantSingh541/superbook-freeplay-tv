@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Navigator } from "./src/navigation/Navigator";
 
 import { EnvironmentHelper } from "./src/helpers/EnvironmentHelper";
+// Points the CBN provider at the active site (src/sites) before anything makes a request.
+import "./src/providers";
 import { LogBox, AppState } from "react-native";
 import { ErrorHelper } from "./src/helpers/ErrorHelper";
 import { PlanSync } from "./src/helpers/PlanSync";

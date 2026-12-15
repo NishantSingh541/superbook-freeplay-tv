@@ -3,6 +3,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { MenuHeader } from "../components";
 import { Styles } from "../helpers";
+import { displayUrl, getActiveSite } from "../sites";
 
 type Props = { navigateTo(page: string, data?:any): void; };
 const PrivacyPolicyScreen = (props : Props) => {
@@ -16,7 +17,7 @@ const PrivacyPolicyScreen = (props : Props) => {
           {t("privacyPolicy.viewFullPolicy")}
         </Text>
         <Text style={[Styles.H2, { textAlign: "left" }]}>
-          {t("privacyPolicy.url")}
+          {displayUrl(getActiveSite().privacyUrl)}
         </Text>
       </ScrollView>
     </View>
