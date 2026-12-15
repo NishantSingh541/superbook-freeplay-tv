@@ -1,11 +1,8 @@
 import RNFS from "react-native-fs";
 import { DownloadedItemInterface } from "../interfaces";
 import { CachedData } from "./CachedData";
+import { StorageKeys } from "./StorageKeys";
 
-// Same key CbnAutoDownload.clearDownloadsIfIdentityChanged() writes to —
-// duplicated as a literal here (rather than imported) to avoid a circular
-// dependency, since CbnAutoDownload already imports DownloadIndex.
-const IDENTITY_KEY = "cbn_last_identity";
 
 export class DownloadIndex {
   /**
@@ -15,9 +12,9 @@ export class DownloadIndex {
    * reappear intact if that original account signs back in later.
    */
   private static async getStorageKey(): Promise<string> {
-    const identity = await CachedData.getAsyncStorage(IDENTITY_KEY);
+    const identity = await CachedData.getAsyncStorage(StorageKeys.lastIdentity());
     const accountId = identity ? `${identity.userId ?? "anon"}_${identity.groupId ?? "none"}` : "default";
-    return `downloadIndex_${accountId}`;
+    return StorageKeys.downloadIndex(accountId);
   }
 
   static async getAll(): Promise<DownloadedItemInterface[]> {

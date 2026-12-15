@@ -11,6 +11,7 @@ import { ThumbnailCache } from "../helpers/ThumbnailCache";
 import { findNodeHandle as rnFindNodeHandle } from "react-native";
 import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MenuHeader, EmptyState, SkeletonCard } from "../components";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -151,7 +152,7 @@ export const DownloadsScreen = (props: Props) => {
 
   const playEntry = (entry: DownloadedItemInterface, startIndex: number = 0) => {
     CachedData.messageFiles = entry.messageFiles;
-    CachedData.setAsyncStorage("messageFiles", entry.messageFiles);
+    CachedData.setAsyncStorage(StorageKeys.messageFiles(), entry.messageFiles);
     StorageManager.touchEntry(entry.downloadKey);
     PlayerHelper.pendingPause = false;
     CachedData.reopenDownloadKey = entry.downloadKey;

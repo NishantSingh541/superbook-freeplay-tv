@@ -20,6 +20,7 @@ const authScreenFor = (p: ReturnType<typeof getProvider>) => {
       : "providerDeviceAuth";
 };
 import { ProviderInfo } from "../interfaces";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -98,12 +99,12 @@ export const ProviderSettingsScreen = (props: Props) => {
       // previous account's downloads aren't shown on the pairing screen, and
       // don't let a lapsed account's membership state carry over to whoever
       // pairs next (the next check corrects it within minutes).
-      await CachedData.setAsyncStorage("cbn_last_identity", null);
+      await CachedData.setAsyncStorage(StorageKeys.lastIdentity(), null);
       CachedData.pendingEntries = {};
       CachedData.membershipActive = true;
       AccountInfoHelper.clear();
-      await CachedData.setAsyncStorage("cbn_membership_active", true);
-      await CachedData.setAsyncStorage("cbn_membership_last_check", 0);
+      await CachedData.setAsyncStorage(StorageKeys.membershipActive(), true);
+      await CachedData.setAsyncStorage(StorageKeys.membershipLastCheck(), 0);
     }
     await ProviderAuthHelper.setConnectionState(props.providerId, false);
     await ProviderSettingsHelper.clearSettings(props.providerId);

@@ -1,15 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ContentProviderAuthData, getProvider, TokenHelper } from "@churchapps/content-providers";
 import { TimeoutHelper } from "./TimeoutHelper";
+import { StorageKeys } from "./StorageKeys";
 
 const tokenHelper = new TokenHelper();
-
-const AUTH_KEY_PREFIX = "provider_auth_";
 
 export class ProviderAuthHelper {
   static async getAuth(providerId: string): Promise<ContentProviderAuthData | null> {
     try {
-      const key = AUTH_KEY_PREFIX + providerId;
+      const key = StorageKeys.providerAuth(providerId);
       const data = await AsyncStorage.getItem(key);
       if (!data) return null;
       return JSON.parse(data) as ContentProviderAuthData;
@@ -21,7 +20,7 @@ export class ProviderAuthHelper {
 
   static async setAuth(providerId: string, auth: ContentProviderAuthData): Promise<void> {
     try {
-      const key = AUTH_KEY_PREFIX + providerId;
+      const key = StorageKeys.providerAuth(providerId);
       await AsyncStorage.setItem(key, JSON.stringify(auth));
     } catch (error) {
       console.error(`Error setting auth for provider ${providerId}:`, error);
@@ -30,20 +29,18 @@ export class ProviderAuthHelper {
 
   static async clearAuth(providerId: string): Promise<void> {
     try {
-      const key = AUTH_KEY_PREFIX + providerId;
+      const key = StorageKeys.providerAuth(providerId);
       await AsyncStorage.removeItem(key);
     } catch (error) {
       console.error(`Error clearing auth for provider ${providerId}:`, error);
     }
   }
 
-  private static CONNECTION_STATE_KEY = "provider_connection_states";
-
   static async setConnectionState(providerId: string, connected: boolean): Promise<void> {
     try {
       const states = await this.getConnectionStates();
       states[providerId] = connected;
-      await AsyncStorage.setItem(this.CONNECTION_STATE_KEY, JSON.stringify(states));
+      await AsyncStorage.setItem(StorageKeys.providerConnectionStates(), JSON.stringify(states));
     } catch (error) {
       console.error(`Error setting connection state for provider ${providerId}:`, error);
     }
@@ -51,7 +48,7 @@ export class ProviderAuthHelper {
 
   static async getConnectionStates(): Promise<Record<string, boolean>> {
     try {
-      const data = await AsyncStorage.getItem(this.CONNECTION_STATE_KEY);
+      const data = await AsyncStorage.getItem(StorageKeys.providerConnectionStates());
       return data ? JSON.parse(data) : {};
     } catch (error) {
       console.error("Error getting connection states:", error);

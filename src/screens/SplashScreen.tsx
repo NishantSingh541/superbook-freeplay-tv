@@ -8,6 +8,7 @@ import { getAvailableProviders, FREEPLAY_PROVIDER_IDS, getProvider } from "../pr
 import { isLocked, lockedProviderId } from "../branding";
 import SoundPlayer from "react-native-sound-player";
 import { FreePlayLogo } from "../components";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 type Props = { navigateTo(page: string, data?: any): void; };
 
@@ -19,11 +20,11 @@ export const SplashScreen = (props: Props) => {
   const [showConnecting, setShowConnecting] = useState(false);
 
   const loadData = async () => {
-    CachedData.resolution = await CachedData.getAsyncStorage("resolution") || "720";
+    CachedData.resolution = await CachedData.getAsyncStorage(StorageKeys.resolution) || "720";
 
-    CachedData.providerId = await CachedData.getAsyncStorage("providerId");
-    CachedData.pairingData = await CachedData.getAsyncStorage("pairingData");
-    CachedData.currentPlan = await CachedData.getAsyncStorage("currentPlan");
+    CachedData.providerId = await CachedData.getAsyncStorage(StorageKeys.providerId());
+    CachedData.pairingData = await CachedData.getAsyncStorage(StorageKeys.pairingData());
+    CachedData.currentPlan = await CachedData.getAsyncStorage(StorageKeys.currentPlan());
     await ProviderSettingsHelper.loadAll();
     if (CachedData.providerId && CachedData.pairingData) {
       const provider = getProvider(CachedData.providerId);

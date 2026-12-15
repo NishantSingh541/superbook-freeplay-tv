@@ -8,6 +8,7 @@ import { DimensionHelper } from "../helpers/DimensionHelper";
 import { CurrentPlan } from "@churchapps/content-providers";
 import { getProvider } from "../providers";
 import LinearGradient from "react-native-linear-gradient";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 type Props = {
   navigateTo(page: string): void;
@@ -108,7 +109,7 @@ export const PlanDownloadScreen = (props: Props) => {
   const loadData = async () => {
     setLoading(true);
 
-    const cachedPlan = await CachedData.getAsyncStorage("currentPlan");
+    const cachedPlan = await CachedData.getAsyncStorage(StorageKeys.currentPlan());
     if (cachedPlan) setPlan(cachedPlan);
 
     try {
@@ -124,7 +125,7 @@ export const PlanDownloadScreen = (props: Props) => {
 
       setPlan(currentPlan);
       CachedData.currentPlan = currentPlan;
-      await CachedData.setAsyncStorage("currentPlan", currentPlan);
+      await CachedData.setAsyncStorage(StorageKeys.currentPlan(), currentPlan);
     } catch (ex) {
       console.error("Error loading plan:", ex);
       if (ex.toString().indexOf("Network request failed") > -1) {
@@ -145,7 +146,7 @@ export const PlanDownloadScreen = (props: Props) => {
       return;
     }
     CachedData.messageFiles = files;
-    await CachedData.setAsyncStorage("messageFiles", files);
+    await CachedData.setAsyncStorage(StorageKeys.messageFiles(), files);
     setReady(false);
     await StorageManager.ensureFreeSpace([downloadKey]);
     CachedData.prefetch(files, updateCounts).then(() => {

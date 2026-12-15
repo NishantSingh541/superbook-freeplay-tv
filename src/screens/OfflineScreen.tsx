@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { DimensionHelper } from "../helpers/DimensionHelper";
 import { CachedData, Styles } from "../helpers";
 import LinearGradient from "react-native-linear-gradient";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 type Props = { navigateTo(page: string): void; };
 
@@ -16,7 +17,7 @@ export const OfflineScreen = (props: Props) => {
 
   const init = () => {
     const backHandler = BackHandler.addEventListener("hardwareBackPress", () => { handleBack(); return true; });
-    CachedData.getAsyncStorage("messageFiles").then((cached: any) => {
+    CachedData.getAsyncStorage(StorageKeys.messageFiles()).then((cached: any) => {
       CachedData.messageFiles = cached;
       setRefreshKey(prev => prev + 1);
       console.log("messagefiles", cached);

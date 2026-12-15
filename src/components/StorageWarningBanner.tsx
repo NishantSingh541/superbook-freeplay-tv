@@ -11,10 +11,10 @@ import { useTranslation } from "react-i18next";
 import { DimensionHelper } from "../helpers/DimensionHelper";
 import { CachedData } from "../helpers/CachedData";
 import { StorageManager, STORAGE_ALERT_RATIO, STORAGE_CRITICAL_RATIO } from "../helpers/StorageManager";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 const CHECK_INTERVAL_MS = 60 * 1000;
 const DISMISS_DURATION_MS = 60 * 60 * 1000; // hidden for 1 hour after the user presses X
-const DISMISS_KEY = "storage_banner_dismissed";
 const GB = 1024 * 1024 * 1024;
 const toGb = (bytes: number) => (bytes / GB).toFixed(1);
 
@@ -60,7 +60,7 @@ export const StorageWarningBanner = () => {
     else if (space.usedRatio >= STORAGE_ALERT_RATIO) level = "orange";
     if (!level) { setState({ kind: "none" }); return; }
 
-    const dismissed: Dismissed | null = await CachedData.getAsyncStorage(DISMISS_KEY);
+    const dismissed: Dismissed | null = await CachedData.getAsyncStorage(StorageKeys.storageBannerDismissed);
     const snoozed = !!dismissed
       && Date.now() < dismissed.until
       && SEVERITY[level] <= SEVERITY[dismissed.level];
@@ -77,7 +77,7 @@ export const StorageWarningBanner = () => {
   const dismiss = useCallback(async () => {
     if (state.kind === "none") return;
     const record: Dismissed = { until: Date.now() + DISMISS_DURATION_MS, level: state.kind };
-    await CachedData.setAsyncStorage(DISMISS_KEY, record);
+    await CachedData.setAsyncStorage(StorageKeys.storageBannerDismissed, record);
     setCloseFocused(false);
     setState({ kind: "none" });
   }, [state]);

@@ -17,6 +17,7 @@ import { Styles, CachedData, ProviderAuthHelper, ProviderSettingsHelper, Colors,
 import { MenuHeader, SkeletonCard } from "../components";
 import { getProvider, getAvailableProviders, FREEPLAY_PROVIDER_IDS } from "../providers";
 import { ProviderInfo } from "../interfaces";
+import { StorageKeys } from "../helpers/StorageKeys";
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -91,7 +92,7 @@ export const ProvidersScreen = (props: Props) => {
     const provider = getProvider(providerId);
     if (!provider?.getCurrentPlan) return;
     CachedData.providerId = providerId;
-    await CachedData.setAsyncStorage("providerId", providerId);
+    await CachedData.setAsyncStorage(StorageKeys.providerId(), providerId);
     PlanSync.syncCurrentPlan();
   };
 
