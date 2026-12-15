@@ -159,7 +159,8 @@
     "deleteConfirmYes": "Yes",
     "downloadedOn": "Downloaded {{date}}",
     "downloading": "Downloading...",
-    "episodeCount": "{{count}} episodes",
+    "episodeCount_one": "{{count}} episode",
+    "episodeCount_other": "{{count}} episodes",
     "lowStorage": "Storage is full — some downloads are paused until space frees up.",
     "pending": "Pending",
     "scheduledAutoTip": "To stop automatic downloads on this TV, turn off Auto-Download Today's Lesson in Account.",
@@ -174,7 +175,8 @@
     "scheduledMemberBody": "This lesson was scheduled by your group leader, so the app will download it again automatically. To change it, please contact your group leader.",
     "scheduledMemberBodyNamed": "This lesson was scheduled by your group leader, {{name}}, so the app will download it again automatically. To change it, please contact your group leader.",
     "scheduledScan": "Scan with your phone to open the Course Scheduler",
-    "videoProgress": "{{done}}/{{total}} videos"
+    "videoProgress_one": "{{done}}/{{count}} video",
+    "videoProgress_other": "{{done}}/{{count}} videos"
   },
   "planDownload": {
     "fallbackName": "Service Plan",

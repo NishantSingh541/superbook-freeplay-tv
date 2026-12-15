@@ -12,6 +12,7 @@ import { findNodeHandle as rnFindNodeHandle } from "react-native";
 import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MenuHeader, EmptyState, SkeletonCard } from "../components";
 import { StorageKeys } from "../helpers/StorageKeys";
+import { DateHelper } from "../helpers/DateHelper";
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -216,8 +217,7 @@ export const DownloadsScreen = (props: Props) => {
 
   const formatDownloadedDate = (ts?: number) => {
     if (!ts) return "";
-    const d = new Date(ts);
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    return DateHelper.formatDate(ts, "short");
   };
 
   // The lesson's scheduled date when it has one; otherwise the day it was downloaded.
@@ -265,7 +265,7 @@ export const DownloadsScreen = (props: Props) => {
               <View style={{ padding: 8, backgroundColor: Colors.backgroundCard }}>
                 <Text style={{ ...Styles.smallWhiteText, textAlign: "center" }} numberOfLines={2}>{decodeEntities(entry.title)}</Text>
                 <Text style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 2, textAlign: "center" }}>
-                  {t("downloads.episodeCount", "{{count}} episodes", { count: videoCount })}
+                  {t("downloads.episodeCount", { count: videoCount })}
                   {entry.downloadedAt || entry.scheduledDate ? ` • ${formatEntryDate(entry)}` : ""}
                 </Text>
               </View>
@@ -379,7 +379,7 @@ export const DownloadsScreen = (props: Props) => {
             <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
               <Text style={{ ...Styles.smallerWhiteText, color: Colors.primary }}>
                 {t("downloads.downloading", "Downloading...")} {item.progress}%
-                {item.filesTotal && item.filesTotal > 1 ? ` • ${t("downloads.videoProgress", "{{done}}/{{total}} videos", { done: item.filesCached ?? 0, total: item.filesTotal })}` : ""}
+                {item.filesTotal && item.filesTotal > 1 ? ` • ${t("downloads.videoProgress", { done: item.filesCached ?? 0, count: item.filesTotal })}` : ""}
               </Text>
             </View>
             <View style={{ height: 4, width: "100%", backgroundColor: Colors.progressBackground, borderRadius: 2, marginTop: 4, overflow: "hidden" }}>

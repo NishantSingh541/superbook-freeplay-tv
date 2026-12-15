@@ -42,6 +42,8 @@ const toMessageFile = (f: ContentFile) => ({
  */
 import { ThumbnailCache } from "./ThumbnailCache";
 import { StorageKeys } from "./StorageKeys";
+import { DateHelper } from "./DateHelper";
+import { daysBetween, parseYmd } from "./DateFormat";
 
 const BASE_RETRY_DELAY_MS = 30 * 1000; // 30s
 const MAX_RETRY_DELAY_MS = 60 * 60 * 1000; // 1 hour ceiling
@@ -163,7 +165,9 @@ export class CbnAutoDownload {
       // still counted for logging visibility, but intentionally excluded
       // from the download queue so storage isn't spent on lessons that
       // have already aired.
-      const today = new Date().toISOString().slice(0, 10);
+      // Local calendar day on this TV, not UTC (A6): a US TV in the evening was
+      // already "tomorrow" in UTC and skipped tonight's lesson as past.
+      const today = DateHelper.todayYmd();
       const active = schedules.filter(s => s.status === 1);
 
       const current = active.filter(s => s.is_current);
@@ -352,7 +356,6 @@ export class CbnAutoDownload {
    * download date, independent of Rule 1 entirely.
    */
   private static async cleanupOldDownloads(schedules: ScheduleEntry[], today: string): Promise<void> {
-    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const now = Date.now();
     const scheduleById = new Map(schedules.map(s => [String(s.id), s]));
@@ -377,8 +380,10 @@ export class CbnAutoDownload {
         if (schedule.is_current) continue;
         if (schedule.schedule_date >= today) continue;
 
-        const ageMs = now - new Date(schedule.schedule_date).getTime();
-        if (ageMs >= ONE_DAY_MS) {
+        // Whole local days since the session (A6). new Date("YYYY-MM-DD") is UTC
+        // midnight, which in the Americas deleted the lesson on the evening of its own day.
+        const scheduledDay = parseYmd(schedule.schedule_date);
+        if (scheduledDay && daysBetween(scheduledDay, new Date(now)) >= 1) {
           console.log(`[CbnAutoDownload] Deleting schedule-tied lesson 1+ day past its session date: "${entry.title}" (scheduled ${schedule.schedule_date})`);
           await DownloadIndex.deleteFiles(entry);
           await DownloadIndex.removeEntry(entry.downloadKey);

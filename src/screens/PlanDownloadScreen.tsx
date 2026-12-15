@@ -9,6 +9,7 @@ import { CurrentPlan } from "@churchapps/content-providers";
 import { getProvider } from "../providers";
 import LinearGradient from "react-native-linear-gradient";
 import { StorageKeys } from "../helpers/StorageKeys";
+import { DateHelper } from "../helpers/DateHelper";
 
 type Props = {
   navigateTo(page: string): void;
@@ -58,7 +59,7 @@ export const PlanDownloadScreen = (props: Props) => {
         <>
           <Text style={Styles.H2}>{plan.title || t("planDownload.fallbackName")}</Text>
           {plan.serviceDate && (
-            <Text style={Styles.H3}>{new Date(plan.serviceDate).toLocaleDateString()}</Text>
+            <Text style={Styles.H3}>{DateHelper.formatYmd(plan.serviceDate) || DateHelper.formatDate(new Date(plan.serviceDate))}</Text>
           )}
           <TouchableHighlight
             testID="plan-download-start-btn"
@@ -85,7 +86,7 @@ export const PlanDownloadScreen = (props: Props) => {
       <>
         <Text style={Styles.H2}>{plan.title || t("planDownload.fallbackName")}</Text>
         {plan.serviceDate && (
-          <Text style={Styles.H3}>{new Date(plan.serviceDate).toLocaleDateString()}</Text>
+          <Text style={Styles.H3}>{DateHelper.formatYmd(plan.serviceDate) || DateHelper.formatDate(new Date(plan.serviceDate))}</Text>
         )}
         <TouchableHighlight
           style={{
