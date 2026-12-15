@@ -1,0 +1,232 @@
+{
+  "defaultSiteId": "en-US",
+  "sites": [
+    {
+      "id": "en-US",
+      "label": "Superbook Academy (United States)",
+      "siteUrl": "https://learn.superbookacademy.com",
+      "apiBase": "https://learn.superbookacademy.com/wp-json/superbook/v1",
+      "oauthBase": "https://learn.superbookacademy.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "en",
+      "appLanguages": [
+        "en"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://superbookacademy.com/privacy-policy",
+      "rtl": false,
+      "enabled": true
+    },
+    {
+      "id": "en-ZA",
+      "label": "Superbook Academy (South Africa)",
+      "siteUrl": "https://teach.superbookacademy.com",
+      "apiBase": "https://teach.superbookacademy.com/wp-json/superbook/v1",
+      "oauthBase": "https://teach.superbookacademy.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "en",
+      "appLanguages": [
+        "en"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://teach.superbookacademy.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "en-GB",
+      "label": "Superbook Academy (United Kingdom)",
+      "siteUrl": "https://uk.superbookacademy.com",
+      "apiBase": "https://uk.superbookacademy.com/wp-json/superbook/v1",
+      "oauthBase": "https://uk.superbookacademy.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "en",
+      "appLanguages": [
+        "en"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://uk.superbookacademy.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "en-IN",
+      "label": "Superbook Academy (India)",
+      "siteUrl": "https://lessons.superbookacademy.com",
+      "apiBase": "https://lessons.superbookacademy.com/wp-json/superbook/v1",
+      "oauthBase": "https://lessons.superbookacademy.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "en",
+      "appLanguages": [
+        "en",
+        "hi"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://lessons.superbookacademy.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "es",
+      "label": "Escuela Superlibro",
+      "siteUrl": "https://cursos.escuelasuperlibro.com",
+      "apiBase": "https://cursos.escuelasuperlibro.com/wp-json/superbook/v1",
+      "oauthBase": "https://cursos.escuelasuperlibro.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "es",
+      "appLanguages": [
+        "es"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://cursos.escuelasuperlibro.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "de",
+      "label": "Superbuch Akademie",
+      "siteUrl": "https://superbuch-akademie.de",
+      "apiBase": "https://superbuch-akademie.de/wp-json/superbook/v1",
+      "oauthBase": "https://superbuch-akademie.de/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "de",
+      "appLanguages": [
+        "de"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://superbuch-akademie.de/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "pt-PT",
+      "label": "Escola Superbook",
+      "siteUrl": "https://escolasuperbook.com",
+      "apiBase": "https://escolasuperbook.com/wp-json/superbook/v1",
+      "oauthBase": "https://escolasuperbook.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "pt-PT",
+      "appLanguages": [
+        "pt-PT"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://escolasuperbook.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "pt-BR",
+      "label": "Escola Superbook Brasil",
+      "siteUrl": "https://escolasuperbookbrasil.com",
+      "apiBase": "https://escolasuperbookbrasil.com/wp-json/superbook/v1",
+      "oauthBase": "https://escolasuperbookbrasil.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "pt-BR",
+      "appLanguages": [
+        "pt-BR"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://escolasuperbookbrasil.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "ar",
+      "label": "Superbook Academy (Arabic)",
+      "siteUrl": "https://ar.superbookacademy.com",
+      "apiBase": "https://ar.superbookacademy.com/wp-json/superbook/v1",
+      "oauthBase": "https://ar.superbookacademy.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "ar",
+      "appLanguages": [
+        "ar"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://ar.superbookacademy.com/privacy-policy/",
+      "rtl": true,
+      "enabled": false
+    },
+    {
+      "id": "nl",
+      "label": "Superboek Academie",
+      "siteUrl": "https://superboekacademie.nl",
+      "apiBase": "https://superboekacademie.nl/wp-json/superbook/v1",
+      "oauthBase": "https://superboekacademie.nl/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "nl",
+      "appLanguages": [
+        "nl"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://superboekacademie.nl/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "fr",
+      "label": "Superbook Academy (French)",
+      "siteUrl": "https://cours.superbookacademy.com",
+      "apiBase": "https://cours.superbookacademy.com/wp-json/superbook/v1",
+      "oauthBase": "https://cours.superbookacademy.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "fr",
+      "appLanguages": [
+        "fr"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://cours.superbookacademy.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "ru-UA",
+      "label": "Superkniga",
+      "siteUrl": "https://courses.superkniga.shop",
+      "apiBase": "https://courses.superkniga.shop/wp-json/superbook/v1",
+      "oauthBase": "https://courses.superkniga.shop/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "ru",
+      "appLanguages": [
+        "ru",
+        "uk"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://courses.superkniga.shop/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "pl",
+      "label": "Superbook Academy (Polish)",
+      "siteUrl": "https://kursy.superbookacademy.com",
+      "apiBase": "https://kursy.superbookacademy.com/wp-json/superbook/v1",
+      "oauthBase": "https://kursy.superbookacademy.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "pl",
+      "appLanguages": [
+        "pl"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://kursy.superbookacademy.com/privacy-policy/",
+      "rtl": false,
+      "enabled": false
+    },
+    {
+      "id": "us-dev",
+      "label": "Superbook Academy (dev site)",
+      "siteUrl": "https://sbamemberdev.wpenginepowered.com",
+      "apiBase": "https://sbamemberdev.wpenginepowered.com/wp-json/superbook/v1",
+      "oauthBase": "https://sbamemberdev.wpenginepowered.com/wp-json/superbook/v1/auth",
+      "clientId": "freeplay",
+      "contentLanguage": "en",
+      "appLanguages": [
+        "en"
+      ],
+      "logo": "superbook",
+      "privacyUrl": "https://superbookacademy.com/privacy-policy",
+      "rtl": false,
+      "enabled": false,
+      "devOnly": true
+    }
+  ]
+}

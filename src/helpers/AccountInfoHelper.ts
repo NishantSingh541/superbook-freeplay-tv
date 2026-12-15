@@ -1,7 +1,7 @@
 import { CachedData } from "./CachedData";
 import { ProviderAuthHelper } from "./ProviderAuthHelper";
 import { TimeoutHelper } from "./TimeoutHelper";
-import { getProvider } from "../providers";
+import { getActiveSite } from "../sites";
 
 const STORAGE_KEY = "cbn_account_info";
 
@@ -37,9 +37,8 @@ export class AccountInfoHelper {
 
   static async refresh(providerId: string = "cbn"): Promise<AccountInfo | null> {
     try {
-      // Same server the rest of the app uses (dev now, live site later) — no hard-coded URL.
-      const apiBase: string | undefined = (getProvider(providerId) as any)?.config?.apiBase;
-      if (!apiBase) return AccountInfoHelper.cached;
+      // Same site the provider is configured for (src/sites) — no hard-coded URL.
+      const apiBase = getActiveSite().apiBase;
 
       const auth: any = await ProviderAuthHelper.refreshIfNeeded(providerId);
       const token: string | undefined = auth?.access_token ?? auth?.accessToken;

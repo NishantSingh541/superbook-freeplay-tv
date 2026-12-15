@@ -20,10 +20,11 @@
     "submit:tvos": "eas submit --platform ios --profile tvos-production --latest",
     "update": "eas update --branch production",
     "lint": "eslint --fix src/ App.tsx",
+    "check:sites": "node scripts/check-site-domains.js",
     "reset-provisioning": "cross-env EXPO_TV=1 eas credentials --platform ios"
   },
   "dependencies": {
-    "@churchapps/content-providers": "file:vendor/churchapps-content-providers-v0.5.0.tgz",
+    "@churchapps/content-providers": "file:vendor/churchapps-content-providers-v0.5.1.tgz",
     "@churchapps/helpers": "^1.10.1",
     "@expo/metro-runtime": "~6.1.1",
     "@react-native-async-storage/async-storage": "1.24.0",

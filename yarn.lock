@@ -1094,10 +1094,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/content-providers@file:vendor/churchapps-content-providers-v0.5.0.tgz::locator=freeplay%40workspace%3A.":
-  version: 0.5.0
-  resolution: "@churchapps/content-providers@file:vendor/churchapps-content-providers-v0.5.0.tgz#vendor/churchapps-content-providers-v0.5.0.tgz::hash=ad0ad1&locator=freeplay%40workspace%3A."
-  checksum: 10c0/08cb3e367d176eb99c5e5c44483bd6d2744f7fb54236878f53dc18f957e4bba0765a663c1ba2ed1cd9399e12dd340130161db6a2b8842f07bc3566ae2bc10533
+"@churchapps/content-providers@file:vendor/churchapps-content-providers-v0.5.1.tgz::locator=freeplay%40workspace%3A.":
+  version: 0.5.1
+  resolution: "@churchapps/content-providers@file:vendor/churchapps-content-providers-v0.5.1.tgz#vendor/churchapps-content-providers-v0.5.1.tgz::hash=6086ea&locator=freeplay%40workspace%3A."
+  checksum: 10c0/06898fbd3a1c8c0f6a49dd42e69430cc3073cfe335a82c0f886e7309a1f4e83de9f03c9d257ac160178f98c4119686763b89e78908299b6fdc28d28e6a04bcbd
   languageName: node
   linkType: hard
 
@@ -5729,7 +5729,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "freeplay@workspace:."
   dependencies:
-    "@churchapps/content-providers": "file:vendor/churchapps-content-providers-v0.5.0.tgz"
+    "@churchapps/content-providers": "file:vendor/churchapps-content-providers-v0.5.1.tgz"
     "@churchapps/helpers": "npm:^1.10.1"
     "@eslint/js": "npm:^10.0.1"
     "@expo/metro-runtime": "npm:~6.1.1"
