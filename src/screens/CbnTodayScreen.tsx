@@ -12,12 +12,9 @@ import type { ContentFile, TodayLesson } from "@churchapps/content-providers";
 const K6_ROBOT_IMAGE = require("../images/k6-robot.png");
 const PRESCHOOL_ROBOT_IMAGE = require("../images/preschool-robot.png");
 
-// Formats today's date as e.g. "August 24, 2026", matching the client
-// reference design's header date display.
-const formatTodayDate = () => {
-  const d = new Date();
-  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-};
+// Today's date as e.g. "August 24, 2026" (client reference design), in the
+// app's locale and Gregorian calendar (A6).
+const formatTodayDate = () => DateHelper.formatDate(new Date(), "long");
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -36,6 +33,7 @@ import { findNodeHandle as rnFindNodeHandle } from "react-native";
 import { Animated as RNAnimated } from "react-native";
 import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MembershipHelper } from "../helpers/MembershipHelper";
+import { DateHelper } from "../helpers/DateHelper";
 
 const cardNodes: Record<string, any> = {};
 const CARD_IMAGE_HEIGHT = DimensionHelper.hp("25%");
