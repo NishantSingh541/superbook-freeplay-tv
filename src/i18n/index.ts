@@ -2,14 +2,21 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import * as Localization from "expo-localization";
 import en from "./locales/en.json";
+import { getActiveSite } from "../sites";
+import { resolveLanguage } from "./LanguageResolver";
 
-const supportedLanguages = ["en"];
-const deviceLanguage = Localization.getLocales()[0]?.languageCode ?? "en";
-const supportedLanguage = supportedLanguages.includes(deviceLanguage) ? deviceLanguage : "en";
+// A7: the TV's languages (full tags, in preference order), limited to what the
+// active site offers. At launch the US site offers only "en", so every TV gets en.
+const site = getActiveSite();
+const deviceLocales = Localization.getLocales();
+export const appLanguage = resolveLanguage(deviceLocales, site.appLanguages);
+console.log(`[i18n] language=${appLanguage} device=${deviceLocales.map(l => l.languageTag).join(",") || "?"} site=${site.id} offers=${site.appLanguages.join(",")}`);
 
+// Only English ships until translations arrive; other languages fall back to it
+// key by key. Add a language here together with its sites.json entry.
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en } },
-  lng: supportedLanguage,
+  lng: appLanguage,
   fallbackLng: "en",
   interpolation: { escapeValue: false },
   react: { useSuspense: false }

@@ -13,6 +13,7 @@ import * as Updates from "expo-updates";
 import * as Sentry from "@sentry/react-native";
 import branding from "./branding.json";
 import "./src/i18n";
+import { TelemetryHelper } from "./src/helpers/TelemetryHelper";
 
 const PLAN_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 // More frequent than PlanSync — CBN's schedule can change daily, and we
@@ -58,6 +59,8 @@ Sentry.init({
 });
 
 EnvironmentHelper.init();
+// A10: site and language tags on Sentry and Firebase events.
+TelemetryHelper.init();
 
 const checkForUpdates = async () => {
   // Disabled: this fork shares ChurchApps' original EAS projectId/updatesUrl,

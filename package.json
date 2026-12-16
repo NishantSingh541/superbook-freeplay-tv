@@ -23,6 +23,7 @@
     "check:sites": "node scripts/check-site-domains.js",
     "check:i18n": "node scripts/check-i18n-keys.js",
     "test:dates": "node --experimental-strip-types --no-warnings --test scripts/test-date-format.ts",
+    "test:language": "node --experimental-strip-types --no-warnings --test scripts/test-language.ts",
     "reset-provisioning": "cross-env EXPO_TV=1 eas credentials --platform ios"
   },
   "dependencies": {
