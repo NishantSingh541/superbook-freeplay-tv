@@ -137,11 +137,7 @@
       "label": "Téléchargement Automatique de la Leçon du Jour"
     },
     "disconnect": "Déconnecter",
-    "header": "Paramètres du Fournisseur",
-    "library": {
-      "description": "Afficher la bibliothèque de contenu de ce fournisseur dans le menu",
-      "label": "Parcourir la Bibliothèque"
-    }
+    "header": "Paramètres du Fournisseur"
   },
   "providers": {
     "comingSoonAlert": {

@@ -2,12 +2,15 @@
   "common": {
     "comingSoon": "Coming Soon",
     "connected": "Connected",
-    "version": "Version: {{version}}"
+    "version": "Version: {{version}}",
+    "retry": "Retry"
   },
   "nav": {
     "plan": "Today's Plan",
     "downloads": "Downloads",
-    "providers": "Account"
+    "providers": "Account",
+    "browse": "Browse",
+    "todayLesson": "Today's Lesson"
   },
   "providers": {
     "header": "Content Providers",
@@ -26,15 +29,39 @@
   },
   "providerSettings": {
     "header": "Provider Settings",
-    "library": {
-      "label": "Browse Library",
-      "description": "Show this provider's content library in the menu"
-    },
     "autoDownload": {
       "label": "Auto-Download Today's Lesson",
       "description": "Use this provider as the source of today's lesson and pre-download files"
     },
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "account": {
+      "managedBy": "Managed by",
+      "noPlan": "No active plan",
+      "plan": "Plan",
+      "renewsOn": "Renews on",
+      "roleLeader": "Group Leader",
+      "roleMember": "Group Member",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "statusReconnect": "Reconnect needed",
+      "unknownName": "Superbook Academy account",
+      "validUntil": "Valid until"
+    },
+    "accountStatus": {
+      "active": "Active",
+      "expired": "Expired",
+      "label": "Account Status:"
+    },
+    "storage": {
+      "deviceSize": "{{device}} device · {{usable}} available for apps",
+      "downloads": "Downloaded Videos",
+      "free": "Free",
+      "label": "Device Storage",
+      "lowSpace": "Storage is running low. Delete some downloaded videos you no longer need to free up space.",
+      "of": "of",
+      "other": "Other",
+      "used": "used"
+    }
   },
   "contentBrowser": {
     "header": "Browse Content",
@@ -44,14 +71,22 @@
     "fileType": {
       "video": "Video",
       "image": "Image"
-    }
+    },
+    "browseAllLessons": "Browse All Lessons",
+    "lessonNumber": "Lesson {{number}}",
+    "loadFailed": "Couldn't load lessons",
+    "loadFailedSub": "Check the internet connection, then try again.",
+    "membershipLapsed": "Your membership has lapsed",
+    "membershipLapsedSub": "Renew your membership to browse the catalog. Previously downloaded lessons are still available in Downloads."
   },
   "providerDownload": {
     "fallbackTitle": "Content",
     "download": "Download",
     "stream": "Stream",
     "start": "Start",
-    "downloadingItem": "Downloading item {{current}} of {{total}}"
+    "downloadingItem": "Downloading item {{current}} of {{total}}",
+    "lowStorage": "Not enough storage to download this right now.",
+    "membershipLapsed": "Your membership has lapsed — new downloads aren't available. Streaming still works."
   },
   "providerDeviceAuth": {
     "providerNotFound": "Provider not found.",
@@ -116,7 +151,30 @@
   },
   "downloads": {
     "header": "Downloads",
-    "noDownloads": "No downloads yet"
+    "noDownloads": "No downloads yet",
+    "delete": "Delete",
+    "deleteConfirmMessage": "This will remove \"{{title}}\" and all its videos from this device.",
+    "deleteConfirmNo": "No",
+    "deleteConfirmTitle": "Delete Download?",
+    "deleteConfirmYes": "Yes",
+    "downloadedOn": "Downloaded {{date}}",
+    "downloading": "Downloading...",
+    "episodeCount": "{{count}} episodes",
+    "lowStorage": "Storage is full — some downloads are paused until space frees up.",
+    "pending": "Pending",
+    "scheduledAutoTip": "To stop automatic downloads on this TV, turn off Auto-Download Today's Lesson in Account.",
+    "scheduledCancel": "Cancel",
+    "scheduledDeleteAnyway": "Delete anyway",
+    "scheduledDeleteMessage": "This lesson is scheduled for your group, so the app will download it again automatically. To stop that, turn off Auto-Download Today's Lesson in Account first. Delete it anyway?",
+    "scheduledDeleteNo": "No",
+    "scheduledDeleteTitle": "This lesson is currently scheduled",
+    "scheduledDeleteYes": "Yes, delete",
+    "scheduledFor": "Scheduled {{date}}",
+    "scheduledLeaderBody": "This lesson is on your group's schedule, so the app will download it again automatically. To change or remove it, update your schedule in the Course Scheduler.",
+    "scheduledMemberBody": "This lesson was scheduled by your group leader, so the app will download it again automatically. To change it, please contact your group leader.",
+    "scheduledMemberBodyNamed": "This lesson was scheduled by your group leader, {{name}}, so the app will download it again automatically. To change it, please contact your group leader.",
+    "scheduledScan": "Scan with your phone to open the Course Scheduler",
+    "videoProgress": "{{done}}/{{total}} videos"
   },
   "planDownload": {
     "fallbackName": "Service Plan",
@@ -165,5 +223,38 @@
   },
   "splash": {
     "connecting": "Connecting..."
+  },
+  "cbnToday": {
+    "chooseCategory": "Which age group are you teaching?",
+    "currentLesson": "Current Lesson",
+    "k6Brand": "Superbook Academy",
+    "k6Curriculum": "Primary School Curriculum",
+    "lessonNumber": "Lesson {{number}}",
+    "loadFailed": "Couldn't load today's lessons",
+    "loadFailedSub": "Check the internet connection, then try again. Downloaded lessons still play from Downloads.",
+    "loading": "Checking today's lessons...",
+    "membershipLapsed": "Your membership has lapsed",
+    "membershipLapsedSub": "Renew your membership to see today's lessons. Lessons you already downloaded are still available in Downloads.",
+    "notScheduled": "No adventures scheduled yet. Schedule a new lesson to plan your children's next adventure.",
+    "preschoolBrand": "GizmoGo!",
+    "preschoolCategory": "Preschool",
+    "preschoolCurriculum": "Preschool Curriculum",
+    "primaryCategory": "Primary School",
+    "scheduledFor": "Scheduled {{date}}",
+    "tryAgain": "Try Again"
+  },
+  "reconnect": {
+    "button": "Reconnect",
+    "downloads": "Go to Downloads",
+    "message": "The sign-in for this TV is no longer valid, so new lessons can't be loaded. Reconnect to sign in again. Lessons already downloaded still play from Downloads.",
+    "title": "This TV needs to reconnect"
+  },
+  "storage": {
+    "dismiss": "Hide storage alert for 1 hour",
+    "fullMessage": "A scheduled lesson couldn't be downloaded. Delete some downloads to make room.",
+    "fullTitle": "Storage is full ({{percent}}% · {{used}} of {{total}} GB used)",
+    "orangeMessage": "Storage is filling up. Consider deleting downloads you no longer need.",
+    "redMessage": "Storage is almost full. New lessons won't download until you delete some downloads.",
+    "usageTitle": "Storage is {{percent}}% full ({{used}} of {{total}} GB used)"
   }
 }

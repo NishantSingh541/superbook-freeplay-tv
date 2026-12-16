@@ -137,11 +137,7 @@
       "label": "本日のレッスンを自動ダウンロード"
     },
     "disconnect": "切断",
-    "header": "プロバイダー設定",
-    "library": {
-      "description": "メニューにこのプロバイダーのコンテンツライブラリを表示",
-      "label": "ライブラリを閲覧"
-    }
+    "header": "プロバイダー設定"
   },
   "providers": {
     "comingSoonAlert": {

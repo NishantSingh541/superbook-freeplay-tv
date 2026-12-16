@@ -137,11 +137,7 @@
       "label": "Automatiškai Atsisiųsti Šiandienos Pamoką"
     },
     "disconnect": "Atsijungti",
-    "header": "Teikėjo Nustatymai",
-    "library": {
-      "description": "Rodyti šio teikėjo turinio biblioteką meniu",
-      "label": "Naršyti Biblioteką"
-    }
+    "header": "Teikėjo Nustatymai"
   },
   "providers": {
     "comingSoonAlert": {

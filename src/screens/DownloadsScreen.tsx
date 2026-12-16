@@ -206,7 +206,7 @@ export const DownloadsScreen = (props: Props) => {
   const confirmDeleteNormal = (entry: DownloadedItemInterface) => {
     Alert.alert(
       t("downloads.deleteConfirmTitle", "Delete Download?"),
-      t("downloads.deleteConfirmMessage", `This will remove "${entry.title || ""}" and all its videos from this device.`),
+      t("downloads.deleteConfirmMessage", "This will remove \"{{title}}\" and all its videos from this device.", { title: decodeEntities(entry.title || "") }),
       [
         { text: t("downloads.deleteConfirmNo", "No"), style: "cancel" },
         { text: t("downloads.deleteConfirmYes", "Yes"), style: "destructive", onPress: () => handleDelete(entry) }
@@ -379,7 +379,7 @@ export const DownloadsScreen = (props: Props) => {
             <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
               <Text style={{ ...Styles.smallerWhiteText, color: Colors.primary }}>
                 {t("downloads.downloading", "Downloading...")} {item.progress}%
-                {item.filesTotal && item.filesTotal > 1 ? ` • ${item.filesCached ?? 0}/${item.filesTotal} videos` : ""}
+                {item.filesTotal && item.filesTotal > 1 ? ` • ${t("downloads.videoProgress", "{{done}}/{{total}} videos", { done: item.filesCached ?? 0, total: item.filesTotal })}` : ""}
               </Text>
             </View>
             <View style={{ height: 4, width: "100%", backgroundColor: Colors.progressBackground, borderRadius: 2, marginTop: 4, overflow: "hidden" }}>

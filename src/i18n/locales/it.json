@@ -137,11 +137,7 @@
       "label": "Scarica Automaticamente la Lezione di Oggi"
     },
     "disconnect": "Disconnetti",
-    "header": "Impostazioni Provider",
-    "library": {
-      "description": "Mostra la libreria di contenuti di questo provider nel menu",
-      "label": "Sfoglia Libreria"
-    }
+    "header": "Impostazioni Provider"
   },
   "providers": {
     "comingSoonAlert": {

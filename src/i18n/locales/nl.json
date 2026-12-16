@@ -137,11 +137,7 @@
       "label": "Les van Vandaag Automatisch Downloaden"
     },
     "disconnect": "Verbinding Verbreken",
-    "header": "Providerinstellingen",
-    "library": {
-      "description": "Toon de inhoudsbibliotheek van deze provider in het menu",
-      "label": "Bibliotheek Bekijken"
-    }
+    "header": "Providerinstellingen"
   },
   "providers": {
     "comingSoonAlert": {

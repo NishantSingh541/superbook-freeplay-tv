@@ -137,11 +137,7 @@
       "label": "오늘의 레슨 자동 다운로드"
     },
     "disconnect": "연결 해제",
-    "header": "제공업체 설정",
-    "library": {
-      "description": "메뉴에 이 제공업체의 콘텐츠 라이브러리 표시",
-      "label": "라이브러리 찾아보기"
-    }
+    "header": "제공업체 설정"
   },
   "providers": {
     "comingSoonAlert": {

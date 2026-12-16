@@ -137,11 +137,7 @@
       "label": "Tự Động Tải Bài Học Hôm Nay"
     },
     "disconnect": "Ngắt Kết Nối",
-    "header": "Cài Đặt Nhà Cung Cấp",
-    "library": {
-      "description": "Hiển thị thư viện nội dung của nhà cung cấp này trong menu",
-      "label": "Duyệt Thư Viện"
-    }
+    "header": "Cài Đặt Nhà Cung Cấp"
   },
   "providers": {
     "comingSoonAlert": {

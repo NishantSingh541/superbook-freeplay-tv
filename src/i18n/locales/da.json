@@ -137,11 +137,7 @@
       "label": "Download Automatisk Dagens Lektion"
     },
     "disconnect": "Afbryd",
-    "header": "Udbyderindstillinger",
-    "library": {
-      "description": "Vis denne udbyders indholdsbibliotek i menuen",
-      "label": "Gennemse Bibliotek"
-    }
+    "header": "Udbyderindstillinger"
   },
   "providers": {
     "comingSoonAlert": {

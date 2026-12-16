@@ -137,11 +137,7 @@
       "label": "Heutige Lektion Automatisch Herunterladen"
     },
     "disconnect": "Trennen",
-    "header": "Anbietereinstellungen",
-    "library": {
-      "description": "Inhaltsbibliothek dieses Anbieters im Menü anzeigen",
-      "label": "Bibliothek Durchsuchen"
-    }
+    "header": "Anbietereinstellungen"
   },
   "providers": {
     "comingSoonAlert": {

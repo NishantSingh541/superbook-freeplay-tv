@@ -137,11 +137,7 @@
       "label": "Automaticky Stáhnout Dnešní Lekci"
     },
     "disconnect": "Odpojit",
-    "header": "Nastavení Poskytovatele",
-    "library": {
-      "description": "Zobrazit knihovnu obsahu tohoto poskytovatele v nabídce",
-      "label": "Procházet Knihovnu"
-    }
+    "header": "Nastavení Poskytovatele"
   },
   "providers": {
     "comingSoonAlert": {

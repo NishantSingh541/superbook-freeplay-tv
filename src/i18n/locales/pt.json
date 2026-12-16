@@ -137,11 +137,7 @@
       "label": "Baixar Automaticamente a Lição de Hoje"
     },
     "disconnect": "Desconectar",
-    "header": "Configurações do Provedor",
-    "library": {
-      "description": "Mostrar a biblioteca de conteúdo deste provedor no menu",
-      "label": "Navegar na Biblioteca"
-    }
+    "header": "Configurações do Provedor"
   },
   "providers": {
     "comingSoonAlert": {
