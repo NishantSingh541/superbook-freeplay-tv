@@ -14,7 +14,8 @@
   },
   "eas": {
     "projectId": "b6cd99e1-8cc2-4fd6-b4e7-81d8a6f62507",
-    "updatesUrl": "https://u.expo.dev/b6cd99e1-8cc2-4fd6-b4e7-81d8a6f62507"
+    "updatesUrl": "https://u.expo.dev/b6cd99e1-8cc2-4fd6-b4e7-81d8a6f62507",
+    "otaEnabled": false
   },
   "sentry": {
     "organization": "churchapps",
