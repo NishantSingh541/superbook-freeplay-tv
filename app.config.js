@@ -1,5 +1,16 @@
 const branding = require("./branding.json");
 
+// The EAS project this fork was copied from (ChurchApps). OTA must never point at it:
+// anything ChurchApps publishes there would replace our JS on every TV.
+const CHURCHAPPS_EAS_PROJECT_ID = "b6cd99e1-8cc2-4fd6-b4e7-81d8a6f62507";
+const otaEnabled = branding.eas.otaEnabled === true;
+if (otaEnabled && (branding.eas.projectId === CHURCHAPPS_EAS_PROJECT_ID || branding.owner === "churchapps")) {
+  throw new Error(
+    "[app.config] eas.otaEnabled is true but branding.json still has ChurchApps' EAS owner/projectId. " +
+    "Run `eas init` under the CBN/Superbook Expo account and update branding.json first."
+  );
+}
+
 const isTvBuild =
   process.env.EXPO_TV === "1" || process.env.EXPO_TV === "true";
 
@@ -146,7 +157,10 @@ module.exports = () => {
       eas: { projectId: branding.eas.projectId },
       branding
     },
-    runtimeVersion: "1.2.0",
+    // OTA updates only reach builds with the same runtime version. "appVersion" ties it
+    // to branding.json "version": bump the version whenever native code or a native
+    // dependency changes, then ship a new .aab instead of an OTA update.
+    runtimeVersion: { policy: "appVersion" },
     updates: {
       // Disabled for release builds: this fork shares ChurchApps' original
       // EAS projectId/updatesUrl, so any update THEY publish would silently
@@ -162,9 +176,14 @@ module.exports = () => {
       // update can be pushed unless someone runs `eas update` against this
       // project, which we don't do.
       url: branding.eas.updatesUrl,
-      enabled: process.env.EXPO_PUBLIC_DEV_CLIENT === "1" ? true : false,
+      //
+      // OTA for release builds: set branding.json eas.otaEnabled = true (only possible
+      // once eas.projectId/owner are CBN's; see the check at the top of this file).
+      enabled: process.env.EXPO_PUBLIC_DEV_CLIENT === "1" || otaEnabled,
+      // App.tsx checks once per launch and applies the update on the next launch,
+      // so start-up is never held up waiting for the network.
       checkAutomatically: "NEVER",
-      fallbackToCacheTimeout: 5000,
+      fallbackToCacheTimeout: 0,
       requestHeaders: {
         "expo-channel-name": "production"
       }

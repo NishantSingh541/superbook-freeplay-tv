@@ -60,12 +60,20 @@ Sentry.init({
 EnvironmentHelper.init();
 
 const checkForUpdates = async () => {
-  // Disabled: this fork shares ChurchApps' original EAS projectId/updatesUrl,
-  // so any update THEY publish would be silently pulled into this app too,
-  // overwriting all local customizations at runtime with zero warning.
-  // Re-enable only after pointing branding.json's eas.projectId/updatesUrl
-  // at our own EAS project.
-  return;
+  // OTA (EAS Update) runs only when branding.json eas.otaEnabled is true, which
+  // app.config.js refuses while eas.projectId is still ChurchApps' project.
+  // A new update is downloaded in the background and applied on the NEXT launch,
+  // never mid-lesson. Off (no-op) in dev and while updates are disabled.
+  if (__DEV__ || !Updates.isEnabled) return;
+  try {
+    const check = await Updates.checkForUpdateAsync();
+    if (check.isAvailable) {
+      await Updates.fetchUpdateAsync();
+      console.log("[OTA] update downloaded; applies on next launch");
+    }
+  } catch (e) {
+    console.log("[OTA] check failed:", e);
+  }
 };
 
 const App = () => {
