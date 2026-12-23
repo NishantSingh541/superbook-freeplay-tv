@@ -57,6 +57,8 @@ type Props = {
   folderStack?: ContentFolder[];
 };
 
+type AutoFolder = ContentFolder & { autoEntered?: boolean };
+
 export const ContentBrowserScreen = (props: Props) => {
   const { t } = useTranslation();
   const [items, setItems] = React.useState<ContentItem[]>([]);
@@ -94,6 +96,11 @@ export const ContentBrowserScreen = (props: Props) => {
   const provider = getProvider(props.providerId);
   const folderStack = props.folderStack || [];
   const currentFolder = folderStack.length > 0 ? folderStack[folderStack.length - 1] : null;
+  // A site with a single school type skips the one-tile category screen: Browse opens that
+  // category directly (marked autoEntered), and it then acts as the top level for Back,
+  // the header and the breadcrumbs.
+  const autoRoot = (folderStack[0] as AutoFolder | undefined)?.autoEntered === true;
+  const visibleStack = autoRoot ? folderStack.slice(1) : folderStack;
 
   const screenKey = `contentBrowser_${props.providerId}_${currentFolder?.id || "root"}`;
 
@@ -153,6 +160,16 @@ export const ContentBrowserScreen = (props: Props) => {
       if (version !== requestVersionRef.current) return;
       console.log(`[Timing] Browse loaded in ${Date.now() - loadStartRef.current}ms`);
       failCountRef.current = 0;
+
+      // Only one category on this site (the admin may hide the others at any time): go straight in.
+      if (!currentFolder && data.length === 1 && isContentFolder(data[0]) && !data[0].isLeaf) {
+        console.log(`[ContentBrowser] Single category "${data[0].title}", opening it directly`);
+        props.navigateTo("contentBrowser", {
+          providerId: props.providerId,
+          folderStack: [{ ...data[0], title: decodeEntities(data[0].title), autoEntered: true } as AutoFolder]
+        });
+        return;
+      }
 
       setItems(data.map(i => ({ ...i, title: decodeEntities(i.title) })) as ContentItem[]);
       setLoading(false);
@@ -592,7 +609,7 @@ export const ContentBrowserScreen = (props: Props) => {
   };
 
   const handleBack = () => {
-    if (folderStack.length > 0) {
+    if (visibleStack.length > 0) {
       // Go up one level
       const newStack = folderStack.slice(0, -1);
       if (newStack.length === 0) {
@@ -644,16 +661,16 @@ export const ContentBrowserScreen = (props: Props) => {
   // Lessons" heading instead of the provider's display name, per client
   // request — sub-folder screens still show their own titles below.
   let headerText = t("contentBrowser.browseAllLessons", "Browse All Lessons");
-  if (currentFolder) {
+  if (currentFolder && visibleStack.length > 0) {
     headerText = displayTitle(currentFolder.title);
   }
 
-  const breadcrumbs = [provider?.name || t("contentBrowser.header"), ...folderStack.map(f => displayTitle(f.title))];
+  const breadcrumbs = [provider?.name || t("contentBrowser.header"), ...visibleStack.map(f => displayTitle(f.title))];
 
   return (
     <View style={{ ...Styles.menuScreen }} testID={`content-browser-root-${currentFolder?.id || "root"}`}>
       <MenuHeader headerText={headerText} />
-      {folderStack.length > 0 && (
+      {visibleStack.length > 0 && (
         <View
           style={{
             flexDirection: "row",

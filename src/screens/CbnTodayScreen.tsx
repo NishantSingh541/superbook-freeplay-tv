@@ -612,17 +612,23 @@ export const CbnTodayScreen = (props: Props) => {
   return (
     <View style={{ ...Styles.menuScreen, flex: 1 }}>
       <MenuHeader
-        headerText={t("cbnToday.chooseCategory", "Which age group are you teaching?")}
+        headerText={slots.length > 1 ? t("cbnToday.chooseCategory", "Which age group are you teaching?") : t("nav.todayLesson", "Today's Lesson")}
         badgeText={t("cbnToday.currentLesson", "Current Lesson")}
         dateText={headerDate()}
       />
       <LinearGradient colors={[Colors.background, Colors.surface, Colors.surfaceDark]} style={{ flex: 1, width: "100%", alignItems: "flex-start", justifyContent: "flex-start", paddingTop: DimensionHelper.hp("4%"), paddingLeft: DimensionHelper.wp("2%") }}>
-        {slots.length === 0 && (
-          // No school types known for this site yet (no /info answer and no fallback).
-          <EmptyState icon="event-busy" message={t("cbnToday.notScheduled", "No adventures scheduled yet. Schedule a new lesson to plan your children's next adventure.")} />
+        {slots.length <= 1 && (
+          // No category choice to make: either the site has a single school type with nothing
+          // scheduled today (one with a lesson opens it directly), or none is known yet.
+          <EmptyState
+            icon="event-busy"
+            message={t("cbnToday.notScheduled", "No adventures scheduled yet. Schedule a new lesson to plan your children's next adventure.")}
+            actionLabel={t("contentBrowser.browseAllLessons", "Browse All Lessons")}
+            onAction={() => props.navigateTo("contentBrowser", { providerId: props.providerId, folderStack: [] })}
+          />
         )}
         <ScrollView style={{ width: "100%" }} contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {slots.map((slot, index) => {
+          {slots.length > 1 && slots.map((slot, index) => {
             const { category, lesson } = slot;
             // The two school types the app has artwork for; any other uses the site's own name.
             const tile = category.key === "primary"
