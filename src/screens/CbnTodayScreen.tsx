@@ -562,8 +562,9 @@ export const CbnTodayScreen = (props: Props) => {
       <TouchableHighlight
         testID={`cbn-today-${id}${focusedId === id ? "-focused" : ""}`}
         style={{
-          width: DimensionHelper.wp("26%"),
-          marginHorizontal: DimensionHelper.wp("2%"),
+          // Three per row, sized like Browse's cards (percent of the row, so the sidebar doesn't matter).
+          width: "31%",
+          marginHorizontal: "1%",
           marginBottom: DimensionHelper.hp("3%")
         }}
         underlayColor="transparent"
@@ -632,7 +633,7 @@ export const CbnTodayScreen = (props: Props) => {
         badgeText={t("cbnToday.currentLesson", "Current Lesson")}
         dateText={headerDate()}
       />
-      <LinearGradient colors={[Colors.background, Colors.surface, Colors.surfaceDark]} style={{ flex: 1, width: "100%", alignItems: "flex-start", justifyContent: "flex-start", paddingTop: DimensionHelper.hp("4%"), paddingLeft: DimensionHelper.wp("2%") }}>
+      <LinearGradient colors={[Colors.background, Colors.surface, Colors.surfaceDark]} style={{ flex: 1, width: "100%", alignItems: "flex-start", justifyContent: "flex-start", paddingTop: DimensionHelper.hp("1%"), paddingLeft: DimensionHelper.wp("1%") }}>
         {slots.length <= 1 && (
           // No category choice to make: either the site has a single school type with nothing
           // scheduled today (one with a lesson opens it directly), or none is known yet.
@@ -643,7 +644,8 @@ export const CbnTodayScreen = (props: Props) => {
             onAction={() => props.navigateTo("contentBrowser", { providerId: props.providerId, folderStack: [] })}
           />
         )}
-        <ScrollView style={{ width: "100%" }} contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {/* Padding inside the scroll area leaves room for the focused tile's 1.08 zoom and border, which the edge would clip. */}
+        <ScrollView style={{ width: "100%" }} contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", paddingTop: DimensionHelper.hp("3%"), paddingHorizontal: DimensionHelper.wp("1%") }}>
           {slots.length > 1 && slots.map((slot, index) => {
             const { category, lesson } = slot;
             // The two school types the app has artwork for; any other uses the site's own name.
@@ -659,7 +661,8 @@ export const CbnTodayScreen = (props: Props) => {
                   tile.brand,
                   tile.curriculum,
                   tile.image,
-                  category.todayImage,
+                  // Today's Lesson image; else built-in artwork; else (new types) the Browse image; else an icon.
+                  category.todayImage ?? (tile.image ? undefined : category.browseImage),
                   lesson,
                   () => lesson && handleSelectLesson(lesson),
                   index === 0,

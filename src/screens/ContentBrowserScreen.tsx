@@ -26,6 +26,7 @@ import { MenuHeader, SkeletonCard, EmptyState } from "../components";
 import { findNodeHandle as rnFindNodeHandle } from "react-native";
 import { decodeEntities } from "../helpers/TextHelper";
 import { SiteInfo } from "../helpers/SiteInfo";
+import { categoryName } from "../helpers/SiteCategories";
 
 const cardNodes: Record<string, any> = {};
 import { getProvider } from "../providers";
@@ -167,12 +168,19 @@ export const ContentBrowserScreen = (props: Props) => {
         console.log(`[ContentBrowser] Single category "${data[0].title}", opening it directly`);
         props.navigateTo("contentBrowser", {
           providerId: props.providerId,
-          folderStack: [{ ...data[0], title: decodeEntities(data[0].title), autoEntered: true } as AutoFolder]
+          folderStack: [{ ...data[0], title: categoryName(t, SiteInfo.getCategory(Number(data[0].id))) || decodeEntities(data[0].title), autoEntered: true } as AutoFolder]
         });
         return;
       }
 
-      setItems(data.map(i => ({ ...i, title: decodeEntities(i.title) })) as ContentItem[]);
+      // Top level = school types: show the name the admin set for the TV (or the app's translated
+      // name for Primary/Preschool), the same as Today's Lesson, instead of the raw term name.
+      const titled = (i: ContentItem) => {
+        const own = decodeEntities(i.title);
+        if (currentFolder) return own;
+        return categoryName(t, SiteInfo.getCategory(Number(i.id))) || own;
+      };
+      setItems(data.map(i => ({ ...i, title: titled(i) })) as ContentItem[]);
       setLoading(false);
       // Allow sidebar to expand via focus now that content is loaded
       CachedData.preventSidebarExpand = false;
