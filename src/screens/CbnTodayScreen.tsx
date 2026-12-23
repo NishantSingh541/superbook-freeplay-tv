@@ -24,8 +24,6 @@ type Props = {
   initialCategory?: number;
 };
 
-const CATEGORY_PRESCHOOL = 455; // WordPress taxonomy term ID: "Preschool"
-const CATEGORY_PRIMARY = 454;   // WordPress taxonomy term ID: "K-6" (displayed as "Primary School")
 
 // Shared card sizing — matches ContentBrowserScreen's folder/file cards so
 // every grid in the app has a consistent, polished look.
@@ -34,6 +32,7 @@ import { Animated as RNAnimated } from "react-native";
 import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MembershipHelper } from "../helpers/MembershipHelper";
 import { DateHelper } from "../helpers/DateHelper";
+import { SiteInfo } from "../helpers/SiteInfo";
 
 const cardNodes: Record<string, any> = {};
 const CARD_IMAGE_HEIGHT = DimensionHelper.hp("25%");
@@ -174,10 +173,14 @@ export const CbnTodayScreen = (props: Props) => {
         return;
       }
       const auth = await ProviderAuthHelper.refreshIfNeeded(props.providerId);
+      // C1: this site's category term IDs from its /info (cached), not fixed numbers.
+      await SiteInfo.ensure();
+      const preschoolId = SiteInfo.getCategoryId("preschool");
+      const primaryId = SiteInfo.getCategoryId("primary");
       const [pre, prim] = await TimeoutHelper.withTimeout(
         Promise.all([
-          provider.getTodayLesson(CATEGORY_PRESCHOOL, auth),
-          provider.getTodayLesson(CATEGORY_PRIMARY, auth)
+          preschoolId !== null ? provider.getTodayLesson(preschoolId, auth) : Promise.resolve(null),
+          primaryId !== null ? provider.getTodayLesson(primaryId, auth) : Promise.resolve(null)
         ]),
         30000,
         "loading today's lessons"
@@ -343,8 +346,9 @@ export const CbnTodayScreen = (props: Props) => {
   if (pickerLesson) {
     const provider = getProvider(props.providerId);
     const categoryDisplayName = (category: number | null) => {
-      if (category === CATEGORY_PRIMARY) return t("cbnToday.primaryCategory", "Primary School");
-      if (category === CATEGORY_PRESCHOOL) return t("cbnToday.preschoolCategory", "Preschool");
+      const key = SiteInfo.getCategoryKey(category);
+      if (key === "primary") return t("cbnToday.primaryCategory", "Primary School");
+      if (key === "preschool") return t("cbnToday.preschoolCategory", "Preschool");
       return "";
     };
     const breadcrumbs = [

@@ -10,9 +10,8 @@ import LinearGradient from "react-native-linear-gradient";
 import { ContentFolder } from "../interfaces";
 import { getProvider } from "../providers";
 import { SvgUri } from "react-native-svg";
+import { SiteInfo } from "../helpers/SiteInfo";
 
-const CATEGORY_PRESCHOOL = 455;
-const CATEGORY_PRIMARY = 454;
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -22,7 +21,7 @@ type Props = {
   description?: string;
   /** Lesson-level image to file the download under (falls back to the last folder in folderStack). */
   lessonImage?: string;
-  /** School type (454 = K-6, 455 = Preschool); derived from folderStack when omitted. */
+  /** School type: the site's category term ID (see SiteInfo); derived from folderStack when omitted. */
   category?: number | null;
   /** Date the lesson is scheduled for (YYYY-MM-DD), when started from Today's Lesson. */
   scheduledDate?: string;
@@ -90,9 +89,14 @@ export const ProviderDownloadScreen = (props: Props) => {
 
   const downloadCategory = (): number | null | undefined => {
     if (props.category !== undefined) return props.category;
-    const root = (props.folderStack?.[0]?.title || "").toLowerCase();
-    if (root.includes("preschool") || root.includes("pre-school")) return CATEGORY_PRESCHOOL;
-    if (root.includes("k-6") || root.includes("k6") || root.includes("primary")) return CATEGORY_PRIMARY;
+    // C1: the Browse root folder is the category itself, so its id is the term ID.
+    const rootFolder = props.folderStack?.[0];
+    const rootId = Number(rootFolder?.id);
+    if (Number.isFinite(rootId) && SiteInfo.getCategoryKey(rootId)) return rootId;
+    // Older stacks without a numeric id: match the English title.
+    const root = (rootFolder?.title || "").toLowerCase();
+    if (root.includes("preschool") || root.includes("pre-school")) return SiteInfo.getCategoryId("preschool") ?? undefined;
+    if (root.includes("k-6") || root.includes("k6") || root.includes("primary")) return SiteInfo.getCategoryId("primary") ?? undefined;
     return undefined;
   };
 

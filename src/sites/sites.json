@@ -15,7 +15,11 @@
       "logo": "superbook",
       "privacyUrl": "https://superbookacademy.com/privacy-policy",
       "rtl": false,
-      "enabled": true
+      "enabled": true,
+      "categories": {
+        "preschool": 455,
+        "primary": 454
+      }
     },
     {
       "id": "en-ZA",
@@ -226,7 +230,11 @@
       "privacyUrl": "https://superbookacademy.com/privacy-policy",
       "rtl": false,
       "enabled": false,
-      "devOnly": true
+      "devOnly": true,
+      "categories": {
+        "preschool": 455,
+        "primary": 454
+      }
     }
   ]
 }

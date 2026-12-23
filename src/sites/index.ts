@@ -34,7 +34,15 @@ export interface SiteEntry {
   enabled: boolean;
   /** Development-only entry; selectable only through EXPO_PUBLIC_SITE_ID. */
   devOnly?: boolean;
+  /**
+   * C1: fallback category term IDs, used only until the site's GET /info has
+   * answered once (or for sites still on plugin 1.0.0, which has no /info).
+   */
+  categories?: Partial<Record<CategoryKey, number>>;
 }
+
+/** The two school types the app shows. Keys match the plugin's /info "categories[].key". */
+export type CategoryKey = "preschool" | "primary";
 
 interface SitesFile {
   defaultSiteId: string;
