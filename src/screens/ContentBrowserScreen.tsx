@@ -25,6 +25,7 @@ import { Styles, CachedData, ProviderAuthHelper, ProviderSettingsHelper, Colors,
 import { MenuHeader, SkeletonCard, EmptyState } from "../components";
 import { findNodeHandle as rnFindNodeHandle } from "react-native";
 import { decodeEntities } from "../helpers/TextHelper";
+import { SiteInfo } from "../helpers/SiteInfo";
 
 const cardNodes: Record<string, any> = {};
 import { getProvider } from "../providers";
@@ -286,12 +287,16 @@ export const ContentBrowserScreen = (props: Props) => {
     const savedIndex = CachedData.lastFocusedIndex[screenKey];
     const shouldFocus = !props.sidebarExpanded && !initialFocusSet.current
       && (savedIndex !== undefined ? index === savedIndex : index === 0);
-    // Client-provided branded artwork for known category tiles, used in
-    // place of the generic provider-logo fallback.
+    // School type tiles (top level): the site's own image (ACF, sent as the folder thumbnail)
+    // wins; without one, Primary and Preschool use the artwork built into the app.
     const titleLower = folder.title.trim().toLowerCase();
-    const localOverrideImage = titleLower === "k-6" ? K6_TILE_IMAGE
-      : titleLower === "preschool" ? PRESCHOOL_TILE_IMAGE
-        : null;
+    const categoryKey = folderStack.length === 0 ? SiteInfo.getCategoryKey(Number(folder.id)) : null;
+    const isPrimaryTile = categoryKey === "primary" || (folderStack.length === 0 && titleLower === "k-6");
+    const isPreschoolTile = categoryKey === "preschool" || (folderStack.length === 0 && titleLower === "preschool");
+    const localOverrideImage = folder.thumbnail ? null
+      : isPrimaryTile ? K6_TILE_IMAGE
+        : isPreschoolTile ? PRESCHOOL_TILE_IMAGE
+          : null;
     const folderImage = folder.thumbnail || currentFolder?.thumbnail || provider?.logos.dark;
     const isLogoFallback = !folder.thumbnail && !currentFolder?.thumbnail;
     const isSvg = folderImage?.toLowerCase().endsWith(".svg");

@@ -2,7 +2,7 @@ import { CachedData } from "./CachedData";
 import { StorageKeys } from "./StorageKeys";
 import { TimeoutHelper } from "./TimeoutHelper";
 import { getActiveSite, type CategoryKey } from "../sites";
-import { parseCategories, pickCategories, findById, findByKey, describeCategories, type SiteCategory } from "./SiteCategories";
+import { parseCategories, pickCategories, findById, findByKey, describeCategories, sameCategories, type SiteCategory } from "./SiteCategories";
 
 /**
  * C1: per-site details from the plugin's public GET /info (plugin 1.1.0+),
@@ -31,6 +31,7 @@ const INFO_TIMEOUT_MS = 10000;
 
 let info: SiteInfoData | null = null;
 let loadPromise: Promise<void> | null = null;
+const listeners = new Set<() => void>();
 
 function parseInfo(raw: any): SiteInfoData | null {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.categories)) return null;
@@ -81,9 +82,16 @@ export class SiteInfo {
         console.warn(`[SiteInfo] ${site.id}: /info has no usable categories, keeping ${info ? "cached" : "fallback"} values`);
         return false;
       }
+      const before = SiteInfo.getCategories();
       info = parsed;
       await CachedData.setAsyncStorage(StorageKeys.siteInfo(), parsed);
       SiteInfo.log("site");
+      // The admin added, hid, reordered or re-imaged a school type since the cached copy:
+      // let open screens redraw now instead of on the next launch.
+      if (!sameCategories(before, SiteInfo.getCategories())) {
+        console.log(`[SiteInfo] ${site.id}: school types changed, refreshing screens`);
+        listeners.forEach(fn => { try { fn(); } catch (e) { console.warn("[SiteInfo] listener failed", e); } });
+      }
       return true;
     } catch (err) {
       console.warn(`[SiteInfo] ${site.id}: /info unreachable, keeping ${info ? "cached" : "fallback"} values:`, err);
@@ -98,6 +106,12 @@ export class SiteInfo {
   static async ensure(): Promise<void> {
     await SiteInfo.load();
     if (SiteInfo.getCategories().length === 0) await SiteInfo.refresh();
+  }
+
+  /** Called after a refresh changes the school types. Returns an unsubscribe function. */
+  static subscribe(fn: () => void): () => void {
+    listeners.add(fn);
+    return () => { listeners.delete(fn); };
   }
 
   /** The active site's school types, in the site's order. */

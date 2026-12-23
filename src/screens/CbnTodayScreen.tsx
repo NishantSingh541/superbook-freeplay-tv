@@ -232,6 +232,14 @@ export const CbnTodayScreen = (props: Props) => {
     }
   };
 
+  // The site's school types changed (added, hidden, reordered, new artwork) after this screen
+  // loaded from the cached copy: reload the tiles, but don't pull the user out of an open lesson.
+  const pickerOpenRef = useRef(false);
+  pickerOpenRef.current = !!pickerLesson;
+  useEffect(() => SiteInfo.subscribe(() => {
+    if (isMountedRef.current && !pickerOpenRef.current) loadToday();
+  }), []);
+
   useEffect(() => CachedData.subscribeMembership(active => {
     setLapsed(!active);
     if (active) loadToday();
@@ -544,6 +552,7 @@ export const CbnTodayScreen = (props: Props) => {
     brandName: string,
     curriculumLabel: string,
     robotImage: any | null,
+    remoteImage: string | undefined,
     lesson: TodayLesson | null,
     onPress: () => void,
     autoFocus: boolean,
@@ -575,7 +584,14 @@ export const CbnTodayScreen = (props: Props) => {
               overflow: "hidden",
               ...focusStyle(id)
             }}>
-            {robotImage ? (
+            {remoteImage ? (
+              // The site's own artwork for this school type (ACF field), when set.
+              <Image
+                style={{ width: "100%", height: "100%" }}
+                resizeMode="contain"
+                source={{ uri: remoteImage }}
+              />
+            ) : robotImage ? (
               <Image
                 style={{ width: "100%", height: "100%" }}
                 resizeMode="contain"
@@ -643,6 +659,7 @@ export const CbnTodayScreen = (props: Props) => {
                   tile.brand,
                   tile.curriculum,
                   tile.image,
+                  category.todayImage,
                   lesson,
                   () => lesson && handleSelectLesson(lesson),
                   index === 0,

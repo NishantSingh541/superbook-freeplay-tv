@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 // @ts-expect-error node runs the .ts file directly (--experimental-strip-types)
-import { parseCategories, pickCategories, fallbackCategories, findById, findByKey, describeCategories } from "../src/helpers/SiteCategories.ts";
+import { parseCategories, pickCategories, fallbackCategories, findById, findByKey, describeCategories, sameCategories } from "../src/helpers/SiteCategories.ts";
 
 const info = [
   { key: "preschool", id: 455, label: "Preschool", exists: true },
@@ -51,4 +51,23 @@ test("names: app translation for known keys, site label otherwise", () => {
     assert.equal(categoryName(t, { key: "x", id: 4 }), "");
     assert.equal(categoryName(t, null), "");
   });
+});
+
+test("images: https only, and re-parsing saved data keeps them", () => {
+  const list = parseCategories([
+    { key: "teens", id: 3, browse_image: "https://x.test/b.jpg", today_image: "http://x.test/t.png" },
+    { key: "primary", id: 4, browse_image: null }
+  ]);
+  assert.equal(list[0].browseImage, "https://x.test/b.jpg");
+  assert.equal(list[0].todayImage, undefined);
+  assert.equal(list[1].browseImage, undefined);
+  assert.deepEqual(parseCategories(JSON.parse(JSON.stringify(list))), list);
+});
+
+test("change detection", () => {
+  const a = parseCategories([{ key: "primary", id: 454 }, { key: "preschool", id: 455 }]);
+  const b = parseCategories([{ key: "primary", id: 454 }, { key: "preschool", id: 455 }, { key: "teens", id: 9 }]);
+  assert.equal(sameCategories(a, a), true);
+  assert.equal(sameCategories(a, b), false);
+  assert.equal(sameCategories(a, [...a].reverse()), false);
 });

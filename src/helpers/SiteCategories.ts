@@ -12,7 +12,12 @@ export interface SiteCategory {
   /** Name the site gives it, in the site's language. */
   label?: string;
   exists?: boolean;
+  /** Site's own artwork (plugin 1.2.0+ ACF fields), absolute https URLs. */
+  browseImage?: string;
+  todayImage?: string;
 }
+
+const httpsUrl = (v: unknown): string | undefined => (typeof v === "string" && /^https:\/\//i.test(v.trim()) ? v.trim() : undefined);
 
 /** Keys the app has its own artwork and translated names for. */
 export const KNOWN_CATEGORY_KEYS = ["primary", "preschool"] as const;
@@ -35,7 +40,14 @@ export function parseCategories(raw: unknown): SiteCategory[] {
     if (seenKeys.has(key) || seenIds.has(id)) continue;
     seenKeys.add(key);
     seenIds.add(id);
-    out.push({ key, id, label: typeof c.label === "string" && c.label.trim() ? c.label.trim() : undefined, exists: c.exists });
+    out.push({
+      key,
+      id,
+      label: typeof c.label === "string" && c.label.trim() ? c.label.trim() : undefined,
+      exists: c.exists,
+      browseImage: httpsUrl(c.browse_image ?? c.browseImage),
+      todayImage: httpsUrl(c.today_image ?? c.todayImage)
+    });
   }
   return out;
 }
@@ -58,6 +70,12 @@ export function findById(list: SiteCategory[], id: number | null | undefined): S
 
 export function findByKey(list: SiteCategory[], key: string): SiteCategory | null {
   return list.find(c => c.key === key) ?? null;
+}
+
+/** True when two lists would show differently (order, IDs, labels or images). */
+export function sameCategories(a: SiteCategory[], b: SiteCategory[]): boolean {
+  const sig = (l: SiteCategory[]) => JSON.stringify(l.map(c => [c.key, c.id, c.label ?? "", c.browseImage ?? "", c.todayImage ?? ""]));
+  return sig(a) === sig(b);
 }
 
 /** One line for the log: "primary=454 preschool=455 teens=812". */
