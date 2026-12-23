@@ -173,6 +173,10 @@ export const CbnTodayScreen = (props: Props) => {
     setLoading(true);
     setError(false);
     loadStartRef.current = Date.now();
+    // Two loads can overlap (e.g. the school-type list changed while the first was still
+    // waiting on the server); only the newest may update the screen, or a slower first
+    // load would put back the old list and images.
+    const myLoad = ++loadVersionRef.current;
     try {
       const provider = getProvider(props.providerId);
       if (!provider || !provider.getTodayLesson) {
@@ -192,6 +196,7 @@ export const CbnTodayScreen = (props: Props) => {
       failCountRef.current = 0;
 
       const nextSlots: TodaySlot[] = categories.map((category, i) => ({ category, lesson: lessons[i] ?? null }));
+      if (myLoad !== loadVersionRef.current) return;
       setSlots(nextSlots);
       const found = nextSlots.filter(s => s.lesson);
       if (found.length === 1) {
@@ -213,6 +218,7 @@ export const CbnTodayScreen = (props: Props) => {
       if (stillActive === false) setLapsed(true);
       setLoading(false);
     } catch (ex) {
+      if (myLoad !== loadVersionRef.current) return; // a newer load is handling it
       console.error("[CbnToday] Failed to load today's lessons, retrying silently:", ex);
       // No error screen — a stalled connection after the device has been
       // idle for a while is common and usually resolves on the very next
@@ -248,6 +254,7 @@ export const CbnTodayScreen = (props: Props) => {
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const failCountRef = useRef(0);
   const loadStartRef = useRef(0);
+  const loadVersionRef = useRef(0);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
