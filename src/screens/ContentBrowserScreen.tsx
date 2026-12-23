@@ -29,7 +29,7 @@ import { decodeEntities } from "../helpers/TextHelper";
 const cardNodes: Record<string, any> = {};
 import { getProvider } from "../providers";
 
-// Display-only rename: the server's category is still named "K-6" (term 454),
+// Display-only rename: the server's category is still named "K-6" (Primary term),
 // but it is shown to users as "Primary School". Image matching and navigation
 // keep using the original title, so only the on-screen text changes.
 const displayTitle = (title?: string) => (title && title.trim() === "K-6" ? "Primary School" : title ?? "");

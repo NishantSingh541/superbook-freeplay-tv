@@ -35,6 +35,8 @@ export const StorageKeys = {
   downloadIndex: (accountId: string) => siteKey(`downloadIndex_${accountId}`),
   /** Prefix shared by every account's download list on this site. */
   downloadIndexPrefix: () => siteKey("downloadIndex_"),
+  /** Cached GET /info answer from the site (C1). */
+  siteInfo: () => siteKey("site_info"),
 
   // ---- global keys ----------------------------------------------------
   deviceId: "freeplay_deviceId",

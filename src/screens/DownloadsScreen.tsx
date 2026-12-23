@@ -13,6 +13,7 @@ import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MenuHeader, EmptyState, SkeletonCard } from "../components";
 import { StorageKeys } from "../helpers/StorageKeys";
 import { DateHelper } from "../helpers/DateHelper";
+import { SiteInfo } from "../helpers/SiteInfo";
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -502,7 +503,7 @@ export const DownloadsScreen = (props: Props) => {
           <Text style={{ color: Colors.textSubtle, fontSize: Typography?.labelLarge ?? 14 }}>
             {t("downloads.header", "Downloads")}
             {" › "}
-            {(pickerEntry.category === 455 ? t("cbnToday.preschoolCategory", "Preschool") : pickerEntry.category === 454 ? t("cbnToday.primaryCategory", "Primary School") : "")}
+            {(SiteInfo.getCategoryKey(pickerEntry.category) === "preschool" ? t("cbnToday.preschoolCategory", "Preschool") : SiteInfo.getCategoryKey(pickerEntry.category) === "primary" ? t("cbnToday.primaryCategory", "Primary School") : "")}
             {pickerEntry.category ? " › " : ""}
             {decodeEntities(pickerEntry.title)}
           </Text>

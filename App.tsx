@@ -14,6 +14,7 @@ import * as Sentry from "@sentry/react-native";
 import branding from "./branding.json";
 import "./src/i18n";
 import { TelemetryHelper } from "./src/helpers/TelemetryHelper";
+import { SiteInfo } from "./src/helpers/SiteInfo";
 
 const PLAN_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 // More frequent than PlanSync — CBN's schedule can change daily, and we
@@ -76,6 +77,8 @@ const App = () => {
 
   useEffect(() => {
     ErrorHelper.init();
+    // C1: cached category IDs right away, then refresh them from the site's /info.
+    SiteInfo.load();
     checkForUpdates();
     const planSyncInterval = setInterval(() => { PlanSync.syncCurrentPlan(); }, PLAN_SYNC_INTERVAL_MS);
 
