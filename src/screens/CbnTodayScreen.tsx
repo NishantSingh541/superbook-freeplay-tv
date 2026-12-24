@@ -35,6 +35,8 @@ import { DateHelper } from "../helpers/DateHelper";
 import { SiteInfo, type SiteInfoCategory } from "../helpers/SiteInfo";
 import { SiteReach } from "../helpers/AuthStatus";
 import { StorageKeys } from "../helpers/StorageKeys";
+import { DownloadIndex } from "../helpers/DownloadIndex";
+import { pickOfflineLesson } from "../helpers/OfflineToday";
 import { endFocusStop, crumbSeparator } from "../helpers/LayoutDirection";
 import { categoryName } from "../helpers/SiteCategories";
 
@@ -206,16 +208,20 @@ export const CbnTodayScreen = (props: Props) => {
       let lessons: (TodayLesson | null)[] = fetched;
       if (unreachable) {
         const saved = await CachedData.getAsyncStorage(StorageKeys.todayLessons());
-        const byId: Record<string, TodayLesson | null> = saved?.byCategory ?? null;
-        if (!byId) {
-          console.log("[CbnToday] Offline and no saved lessons yet");
+        const byId: Record<string, TodayLesson | null> = saved?.byCategory ?? {};
+        const downloads = await DownloadIndex.getAll();
+        const today = DateHelper.todayYmd();
+        // Newest of: the saved /today answer, or a scheduled download dated today or earlier
+        // (a lesson stays current until the next one in its school type takes over).
+        lessons = categories.map(c => pickOfflineLesson(byId[String(c.id)] ?? null, downloads, c.id, today) as TodayLesson | null);
+        console.log(`[CbnToday] Offline: ${lessons.filter(Boolean).length} lesson(s) from ${saved ? `answer saved ${new Date(saved.savedAt).toISOString()}` : "no saved answer"} and ${downloads.length} download(s)`);
+        if (!saved && !lessons.some(Boolean)) {
+          // Never been online here and nothing downloaded: say "offline", not "nothing scheduled".
           if (myLoad !== loadVersionRef.current) return;
           setOffline(true);
           setLoading(false);
           return;
         }
-        console.log(`[CbnToday] Offline: showing today's lessons saved ${new Date(saved.savedAt).toISOString()}`);
-        lessons = categories.map(c => byId[String(c.id)] ?? null);
       } else {
         const byCategory: Record<string, TodayLesson | null> = {};
         categories.forEach((c, i) => { byCategory[String(c.id)] = fetched[i] ?? null; });
