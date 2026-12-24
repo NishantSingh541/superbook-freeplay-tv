@@ -190,15 +190,29 @@ export const CbnTodayScreen = (props: Props) => {
         props.navigateTo("contentBrowser", { providerId: props.providerId, folderStack: [] });
         return;
       }
-      const auth = await ProviderAuthHelper.refreshIfNeeded(props.providerId);
+      // Offline, refreshing an expired token fails or times out: carry on with the saved token
+      // (the requests then fail fast and the offline fallback below takes over).
+      const auth = await ProviderAuthHelper.refreshIfNeeded(props.providerId)
+        .catch(async err => { console.warn("[CbnToday] Token refresh failed, using the saved sign-in:", err); return ProviderAuthHelper.getAuth(props.providerId); });
       // C1: this site's school types from its /info (cached), not fixed numbers. A site can have any number.
       await SiteInfo.ensure();
       const categories = SiteInfo.getCategories();
-      const { value: fetched, unreachable } = await SiteReach.track(() => TimeoutHelper.withTimeout(
-        Promise.all(categories.map(c => provider.getTodayLesson!(c.id, auth))),
-        30000,
-        "loading today's lessons"
-      ));
+      let fetched: (TodayLesson | null)[];
+      let unreachable: boolean;
+      let fetchError: unknown = null;
+      try {
+        ({ value: fetched, unreachable } = await SiteReach.track(() => TimeoutHelper.withTimeout(
+          Promise.all(categories.map(c => provider.getTodayLesson!(c.id, auth))),
+          30000,
+          "loading today's lessons"
+        )));
+      } catch (err) {
+        // Timed out or failed outright: treat like offline, so saved lessons still show.
+        console.warn("[CbnToday] Loading today's lessons failed; trying what this TV saved:", err);
+        fetched = categories.map(() => null);
+        unreachable = true;
+        fetchError = err;
+      }
       console.log(`[Timing] Today's lessons loaded in ${Date.now() - loadStartRef.current}ms (${categories.length} school types${unreachable ? ", site unreachable" : ""})`);
       failCountRef.current = 0;
 
@@ -216,6 +230,8 @@ export const CbnTodayScreen = (props: Props) => {
         lessons = categories.map(c => pickOfflineLesson(byId[String(c.id)] ?? null, downloads, c.id, today) as TodayLesson | null);
         console.log(`[CbnToday] Offline: ${lessons.filter(Boolean).length} lesson(s) from ${saved ? `answer saved ${new Date(saved.savedAt).toISOString()}` : "no saved answer"} and ${downloads.length} download(s)`);
         if (!saved && !lessons.some(Boolean)) {
+          // A real error with nothing to fall back on: the quiet retries and Retry button below.
+          if (fetchError) throw fetchError;
           // Never been online here and nothing downloaded: say "offline", not "nothing scheduled".
           if (myLoad !== loadVersionRef.current) return;
           setOffline(true);
