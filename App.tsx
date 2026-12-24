@@ -100,7 +100,11 @@ const App = () => {
     MembershipHelper.loadCachedStatus().then(() => MembershipHelper.checkStatus("cbn"));
     const membershipInterval = setInterval(() => { MembershipHelper.checkIfDue("cbn"); }, MEMBERSHIP_CHECK_POLL_MS);
     const appStateSub = AppState.addEventListener("change", state => {
-      if (state === "active") MembershipHelper.checkStatus("cbn");
+      if (state === "active") {
+        MembershipHelper.checkStatus("cbn");
+        // Pick up school types renamed, added or hidden while the app sat in the background.
+        SiteInfo.refresh();
+      }
     });
 
     // Self-rescheduling setTimeout instead of a fixed setInterval, so a

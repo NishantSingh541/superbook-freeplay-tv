@@ -659,6 +659,13 @@ export const ContentBrowserScreen = (props: Props) => {
 
   useEffect(init, [currentFolder?.id, props.providerId]);
 
+  // Top level shows school types named from the site's /info. When a refresh changes them
+  // (renamed, added, hidden), reload so Browse matches Today's Lesson without leaving the screen.
+  useEffect(() => {
+    if (currentFolder) return;
+    return SiteInfo.subscribe(() => { loadData(); });
+  }, [currentFolder?.id, props.providerId]);
+
   // Refresh proactively when the app returns to the foreground, so a
   // stale connection from being backgrounded doesn't leave Browse showing
   // outdated data or a doomed first request.

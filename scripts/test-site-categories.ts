@@ -37,7 +37,8 @@ test("lookups and log line", () => {
   assert.equal(findById(list, 999), null);
   assert.equal(findById(list, null), null);
   assert.equal(findByKey(list, "primary")?.id, 454);
-  assert.equal(describeCategories(list), "preschool=455 primary=454 teens=812");
+  assert.equal(describeCategories(list), 'preschool=455 "Preschool", primary=454 "Primary School", teens=812 "Teens"');
+  assert.equal(describeCategories(parseCategories([{ key: "primary", id: 454 }])), "primary=454");
   assert.equal(describeCategories([]), "none");
 });
 
