@@ -33,6 +33,8 @@ import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MembershipHelper } from "../helpers/MembershipHelper";
 import { DateHelper } from "../helpers/DateHelper";
 import { SiteInfo, type SiteInfoCategory } from "../helpers/SiteInfo";
+import { SiteReach } from "../helpers/AuthStatus";
+import { StorageKeys } from "../helpers/StorageKeys";
 import { endFocusStop, crumbSeparator } from "../helpers/LayoutDirection";
 import { categoryName } from "../helpers/SiteCategories";
 
@@ -61,6 +63,8 @@ export const CbnTodayScreen = (props: Props) => {
   const [loading, setLoading] = useState(true);
   // C1 follow-up: one entry per school type the site has (one, two or more), in the site's order.
   const [slots, setSlots] = useState<TodaySlot[]>([]);
+  // Offline on a TV that has never saved today's lessons: say so instead of "nothing scheduled".
+  const [offline, setOffline] = useState(false);
   const [error, setError] = useState(false);
   const [pickerLesson, setPickerLesson] = useState<TodayLesson | null>(null);
   const [lapsed, setLapsed] = useState(!CachedData.membershipActive);
@@ -188,16 +192,39 @@ export const CbnTodayScreen = (props: Props) => {
       // C1: this site's school types from its /info (cached), not fixed numbers. A site can have any number.
       await SiteInfo.ensure();
       const categories = SiteInfo.getCategories();
-      const lessons = await TimeoutHelper.withTimeout(
+      const { value: fetched, unreachable } = await SiteReach.track(() => TimeoutHelper.withTimeout(
         Promise.all(categories.map(c => provider.getTodayLesson!(c.id, auth))),
         30000,
         "loading today's lessons"
-      );
-      console.log(`[Timing] Today's lessons loaded in ${Date.now() - loadStartRef.current}ms (${categories.length} school types)`);
+      ));
+      console.log(`[Timing] Today's lessons loaded in ${Date.now() - loadStartRef.current}ms (${categories.length} school types${unreachable ? ", site unreachable" : ""})`);
       failCountRef.current = 0;
+
+      // The provider reports "no lesson" when the site can't be reached, which would read as
+      // "nothing scheduled". Offline, use the last answer saved on this TV instead (UC-D-02);
+      // downloaded videos then play from storage.
+      let lessons: (TodayLesson | null)[] = fetched;
+      if (unreachable) {
+        const saved = await CachedData.getAsyncStorage(StorageKeys.todayLessons());
+        const byId: Record<string, TodayLesson | null> = saved?.byCategory ?? null;
+        if (!byId) {
+          console.log("[CbnToday] Offline and no saved lessons yet");
+          if (myLoad !== loadVersionRef.current) return;
+          setOffline(true);
+          setLoading(false);
+          return;
+        }
+        console.log(`[CbnToday] Offline: showing today's lessons saved ${new Date(saved.savedAt).toISOString()}`);
+        lessons = categories.map(c => byId[String(c.id)] ?? null);
+      } else {
+        const byCategory: Record<string, TodayLesson | null> = {};
+        categories.forEach((c, i) => { byCategory[String(c.id)] = fetched[i] ?? null; });
+        CachedData.setAsyncStorage(StorageKeys.todayLessons(), { savedAt: Date.now(), byCategory }).catch(() => {});
+      }
 
       const nextSlots: TodaySlot[] = categories.map((category, i) => ({ category, lesson: lessons[i] ?? null }));
       if (myLoad !== loadVersionRef.current) return;
+      setOffline(false);
       setSlots(nextSlots);
       const found = nextSlots.filter(s => s.lesson);
       if (found.length === 1) {
@@ -213,6 +240,8 @@ export const CbnTodayScreen = (props: Props) => {
         if (back) handleSelectLesson(back.lesson!);
         return;
       }
+      // Offline with a saved answer that had nothing scheduled: don't ask the server about membership.
+      if (unreachable) { setLoading(false); return; }
       // Nothing came back for any age group. The server now refuses lapsed accounts, so before
       // saying "no adventures scheduled", ask whether the account is simply lapsed.
       const stillActive = await MembershipHelper.checkStatus(props.providerId);
@@ -302,6 +331,20 @@ export const CbnTodayScreen = (props: Props) => {
             subMessage={t("cbnToday.membershipLapsedSub", "Renew your membership to see today's lessons. Lessons you already downloaded are still available in Downloads.")}
           />
         </View>
+      </View>
+    );
+  }
+
+  if (offline && !lapsed && !loading) {
+    return (
+      <View style={{ flex: 1 }}>
+        <EmptyState
+          icon="wifi-off"
+          message={t("offline.subtitle", "Internet access is currently unavailable")}
+          subMessage={t("offline.canPlayDownloaded", "You can still play what was downloaded in advance.")}
+          actionLabel={t("downloads.header", "Downloads")}
+          onAction={() => props.navigateTo("downloads")}
+        />
       </View>
     );
   }

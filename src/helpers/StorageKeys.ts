@@ -37,6 +37,8 @@ export const StorageKeys = {
   downloadIndexPrefix: () => siteKey("downloadIndex_"),
   /** Cached GET /info answer from the site (C1). */
   siteInfo: () => siteKey("site_info"),
+  /** Last Today's Lesson answer per school type, for offline starts (UC-D-02). */
+  todayLessons: () => siteKey("today_lessons"),
 
   // ---- global keys ----------------------------------------------------
   deviceId: "freeplay_deviceId",
