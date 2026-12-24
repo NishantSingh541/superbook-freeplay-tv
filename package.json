@@ -26,6 +26,7 @@
     "test:language": "node --experimental-strip-types --no-warnings --test scripts/test-language.ts",
     "test:categories": "node --experimental-strip-types --no-warnings --test scripts/test-site-categories.ts",
     "test:textdir": "node --experimental-strip-types --no-warnings --test scripts/test-text-direction.ts",
+    "test:freshfetch": "node --experimental-strip-types --no-warnings --test scripts/test-fresh-fetch.ts",
     "reset-provisioning": "cross-env EXPO_TV=1 eas credentials --platform ios"
   },
   "dependencies": {

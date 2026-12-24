@@ -1,3 +1,4 @@
+import { freshRequest } from "./FreshFetch";
 /**
  * Tracks whether this TV's sign-in is still accepted by the Superbook server.
  *
@@ -28,7 +29,7 @@ export class AuthStatus {
     AuthStatus.listeners.forEach(l => { try { l(expired); } catch { /* ignore */ } });
   }
 
-  /** Wrap global fetch once so every Superbook API response updates the status. */
+  /** Wrap global fetch once so every Superbook API response updates the status and API reads skip caches. */
   static installFetchWatcher(): void {
     if (AuthStatus.installed) return;
     const g: any = globalThis as any;
@@ -37,7 +38,9 @@ export class AuthStatus {
     AuthStatus.installed = true;
 
     g.fetch = async (input: any, init?: any) => {
-      const res = await original(input, init);
+      // Superbook API reads always go to the site, never the TV's HTTP cache (see FreshFetch.ts).
+      const [freshInput, freshInit] = freshRequest(input, init);
+      const res = await original(freshInput, freshInit);
       try {
         const url: string = typeof input === "string" ? input : (input && input.url) || "";
         if (url.includes(API_MARKER) && !url.includes(API_MARKER + "auth/")) {
