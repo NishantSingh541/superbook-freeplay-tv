@@ -32,9 +32,15 @@ import { Animated as RNAnimated } from "react-native";
 import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MembershipHelper } from "../helpers/MembershipHelper";
 import { DateHelper } from "../helpers/DateHelper";
-import { SiteInfo } from "../helpers/SiteInfo";
+import { SiteInfo, type SiteInfoCategory } from "../helpers/SiteInfo";
+import { categoryName } from "../helpers/SiteCategories";
 
 const cardNodes: Record<string, any> = {};
+// Tiles per row on the age-group screen; a site with more school types wraps to a new row.
+const TILES_PER_ROW = 3;
+
+/** One school type on this site and today's lesson for it (null if none is scheduled). */
+type TodaySlot = { category: SiteInfoCategory; lesson: TodayLesson | null };
 const CARD_IMAGE_HEIGHT = DimensionHelper.hp("25%");
 const CARD_BORDER_RADIUS = 20;
 
@@ -52,8 +58,8 @@ const toMessageFile = (f: ContentFile) => ({
 export const CbnTodayScreen = (props: Props) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
-  const [preschool, setPreschool] = useState<TodayLesson | null>(null);
-  const [primary, setPrimary] = useState<TodayLesson | null>(null);
+  // C1 follow-up: one entry per school type the site has (one, two or more), in the site's order.
+  const [slots, setSlots] = useState<TodaySlot[]>([]);
   const [error, setError] = useState(false);
   const [pickerLesson, setPickerLesson] = useState<TodayLesson | null>(null);
   const [lapsed, setLapsed] = useState(!CachedData.membershipActive);
@@ -127,7 +133,8 @@ export const CbnTodayScreen = (props: Props) => {
 
   const handlePickerBack = () => {
     setPickerLesson(null);
-    if (!(preschool && primary)) {
+    // With only one lesson today the picker was opened directly, so Back leaves to Browse.
+    if (slots.filter(s => s.lesson).length < 2) {
       props.navigateTo("contentBrowser", { providerId: props.providerId, folderStack: [] });
     }
   };
@@ -139,7 +146,7 @@ export const CbnTodayScreen = (props: Props) => {
       return true;
     });
     return () => backHandler.remove();
-  }, [pickerLesson, preschool, primary]);
+  }, [pickerLesson, slots]);
 
   // Top level of this screen (age-group tiles, loading or lapsed screen): Back opens the sidebar
   // instead of falling through to Android's default, which closes the app. The picker's handler
@@ -166,6 +173,10 @@ export const CbnTodayScreen = (props: Props) => {
     setLoading(true);
     setError(false);
     loadStartRef.current = Date.now();
+    // Two loads can overlap (e.g. the school-type list changed while the first was still
+    // waiting on the server); only the newest may update the screen, or a slower first
+    // load would put back the old list and images.
+    const myLoad = ++loadVersionRef.current;
     try {
       const provider = getProvider(props.providerId);
       if (!provider || !provider.getTodayLesson) {
@@ -173,50 +184,41 @@ export const CbnTodayScreen = (props: Props) => {
         return;
       }
       const auth = await ProviderAuthHelper.refreshIfNeeded(props.providerId);
-      // C1: this site's category term IDs from its /info (cached), not fixed numbers.
+      // C1: this site's school types from its /info (cached), not fixed numbers. A site can have any number.
       await SiteInfo.ensure();
-      const preschoolId = SiteInfo.getCategoryId("preschool");
-      const primaryId = SiteInfo.getCategoryId("primary");
-      const [pre, prim] = await TimeoutHelper.withTimeout(
-        Promise.all([
-          preschoolId !== null ? provider.getTodayLesson(preschoolId, auth) : Promise.resolve(null),
-          primaryId !== null ? provider.getTodayLesson(primaryId, auth) : Promise.resolve(null)
-        ]),
+      const categories = SiteInfo.getCategories();
+      const lessons = await TimeoutHelper.withTimeout(
+        Promise.all(categories.map(c => provider.getTodayLesson!(c.id, auth))),
         30000,
         "loading today's lessons"
       );
-      console.log(`[Timing] Today's lessons loaded in ${Date.now() - loadStartRef.current}ms`);
+      console.log(`[Timing] Today's lessons loaded in ${Date.now() - loadStartRef.current}ms (${categories.length} school types)`);
       failCountRef.current = 0;
 
-      if (pre && !prim) {
-        setPreschool(pre);
+      const nextSlots: TodaySlot[] = categories.map((category, i) => ({ category, lesson: lessons[i] ?? null }));
+      if (myLoad !== loadVersionRef.current) return;
+      setSlots(nextSlots);
+      const found = nextSlots.filter(s => s.lesson);
+      if (found.length === 1) {
+        // Only one school type has a lesson today: open it straight away.
         setLoading(false);
-        handleSelectLesson(pre);
+        handleSelectLesson(found[0].lesson!);
         return;
       }
-      if (prim && !pre) {
-        setPrimary(prim);
+      if (found.length > 1) {
+        // Several: show the tiles, unless we came back from a lesson of a known type.
         setLoading(false);
-        handleSelectLesson(prim);
+        const back = found.find(s => s.lesson!.category === props.initialCategory || s.category.id === props.initialCategory);
+        if (back) handleSelectLesson(back.lesson!);
         return;
       }
-      if (pre && prim) {
-        setPreschool(pre);
-        setPrimary(prim);
-        setLoading(false);
-        if (props.initialCategory === pre.category) {
-          handleSelectLesson(pre);
-        } else if (props.initialCategory === prim.category) {
-          handleSelectLesson(prim);
-        }
-        return;
-      }
-      // Nothing came back for either age group. The server now refuses lapsed accounts, so before
+      // Nothing came back for any age group. The server now refuses lapsed accounts, so before
       // saying "no adventures scheduled", ask whether the account is simply lapsed.
       const stillActive = await MembershipHelper.checkStatus(props.providerId);
       if (stillActive === false) setLapsed(true);
       setLoading(false);
     } catch (ex) {
+      if (myLoad !== loadVersionRef.current) return; // a newer load is handling it
       console.error("[CbnToday] Failed to load today's lessons, retrying silently:", ex);
       // No error screen — a stalled connection after the device has been
       // idle for a while is common and usually resolves on the very next
@@ -236,6 +238,14 @@ export const CbnTodayScreen = (props: Props) => {
     }
   };
 
+  // The site's school types changed (added, hidden, reordered, new artwork) after this screen
+  // loaded from the cached copy: reload the tiles, but don't pull the user out of an open lesson.
+  const pickerOpenRef = useRef(false);
+  pickerOpenRef.current = !!pickerLesson;
+  useEffect(() => SiteInfo.subscribe(() => {
+    if (isMountedRef.current && !pickerOpenRef.current) loadToday();
+  }), []);
+
   useEffect(() => CachedData.subscribeMembership(active => {
     setLapsed(!active);
     if (active) loadToday();
@@ -244,6 +254,7 @@ export const CbnTodayScreen = (props: Props) => {
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const failCountRef = useRef(0);
   const loadStartRef = useRef(0);
+  const loadVersionRef = useRef(0);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -346,10 +357,7 @@ export const CbnTodayScreen = (props: Props) => {
   if (pickerLesson) {
     const provider = getProvider(props.providerId);
     const categoryDisplayName = (category: number | null) => {
-      const key = SiteInfo.getCategoryKey(category);
-      if (key === "primary") return t("cbnToday.primaryCategory", "Primary School");
-      if (key === "preschool") return t("cbnToday.preschoolCategory", "Preschool");
-      return "";
+      return categoryName(t, SiteInfo.getCategory(category));
     };
     const breadcrumbs = [
       provider?.name || "CBN",
@@ -550,21 +558,25 @@ export const CbnTodayScreen = (props: Props) => {
     id: string,
     brandName: string,
     curriculumLabel: string,
-    robotImage: any,
+    robotImage: any | null,
+    remoteImage: string | undefined,
     lesson: TodayLesson | null,
     onPress: () => void,
-    autoFocus: boolean
+    autoFocus: boolean,
+    atLeftEdge: boolean
   ) => {
     return (
       <TouchableHighlight
         testID={`cbn-today-${id}${focusedId === id ? "-focused" : ""}`}
         style={{
-          width: DimensionHelper.wp("26%"),
-          marginHorizontal: DimensionHelper.wp("2%")
+          // Three per row, sized like Browse's cards (percent of the row, so the sidebar doesn't matter).
+          width: "31%",
+          marginHorizontal: "1%",
+          marginBottom: DimensionHelper.hp("3%")
         }}
         underlayColor="transparent"
         onPress={onPress}
-        onFocus={() => { CachedData.noteCardFocus(id === "primary"); setFocusedId(id); }}
+        onFocus={() => { CachedData.noteCardFocus(atLeftEdge); setFocusedId(id); }}
         onBlur={() => { CachedData.cardFocused = false; setFocusedId(prev => (prev === id ? null : prev)); }}
         hasTVPreferredFocus={autoFocus}
       >
@@ -580,22 +592,36 @@ export const CbnTodayScreen = (props: Props) => {
               overflow: "hidden",
               ...focusStyle(id)
             }}>
-            <Image
-              style={{ width: "100%", height: "100%" }}
-              resizeMode="contain"
-              source={robotImage}
-            />
+            {remoteImage ? (
+              // The site's own artwork for this school type (ACF field), when set.
+              <Image
+                style={{ width: "100%", height: "100%" }}
+                resizeMode="contain"
+                source={{ uri: remoteImage }}
+              />
+            ) : robotImage ? (
+              <Image
+                style={{ width: "100%", height: "100%" }}
+                resizeMode="contain"
+                source={robotImage}
+              />
+            ) : (
+              // A school type the app has no artwork for yet.
+              <Icon name="school" size={DimensionHelper.wp("6%")} color="rgba(255,255,255,0.5)" />
+            )}
           </View>
           <Text
             style={{ color: "#fff", fontSize: DimensionHelper.wp("1.3%"), marginTop: DimensionHelper.hp("1%"), textAlign: "center" }}
             numberOfLines={1}>
             {brandName}
           </Text>
-          <Text
-            style={{ color: "rgba(255,255,255,0.6)", fontSize: DimensionHelper.wp("1.1%"), marginTop: 2, textAlign: "center" }}
-            numberOfLines={1}>
-            {curriculumLabel}
-          </Text>
+          {!!curriculumLabel && (
+            <Text
+              style={{ color: "rgba(255,255,255,0.6)", fontSize: DimensionHelper.wp("1.1%"), marginTop: 2, textAlign: "center" }}
+              numberOfLines={1}>
+              {curriculumLabel}
+            </Text>
+          )}
           {!lesson && (
             <Text
               style={{ color: "rgba(255,255,255,0.4)", fontSize: DimensionHelper.wp("1%"), marginTop: DimensionHelper.hp("0.5%"), textAlign: "center", paddingHorizontal: DimensionHelper.wp("1%") }}>
@@ -610,31 +636,49 @@ export const CbnTodayScreen = (props: Props) => {
   return (
     <View style={{ ...Styles.menuScreen, flex: 1 }}>
       <MenuHeader
-        headerText={t("cbnToday.chooseCategory", "Which age group are you teaching?")}
+        headerText={slots.length > 1 ? t("cbnToday.chooseCategory", "Which age group are you teaching?") : t("nav.todayLesson", "Today's Lesson")}
         badgeText={t("cbnToday.currentLesson", "Current Lesson")}
         dateText={headerDate()}
       />
-      <LinearGradient colors={[Colors.background, Colors.surface, Colors.surfaceDark]} style={{ flex: 1, width: "100%", alignItems: "flex-start", justifyContent: "flex-start", paddingTop: DimensionHelper.hp("4%"), paddingLeft: DimensionHelper.wp("2%") }}>
-        <View style={{ flexDirection: "row" }}>
-          {categoryTile(
-            "primary",
-            t("cbnToday.k6Brand", "Superbook Academy"),
-            t("cbnToday.k6Curriculum", "Primary School Curriculum"),
-            K6_ROBOT_IMAGE,
-            primary,
-            () => primary && handleSelectLesson(primary),
-            true
-          )}
-          {categoryTile(
-            "preschool",
-            t("cbnToday.preschoolBrand", "GizmoGo!"),
-            t("cbnToday.preschoolCurriculum", "Preschool Curriculum"),
-            PRESCHOOL_ROBOT_IMAGE,
-            preschool,
-            () => preschool && handleSelectLesson(preschool),
-            false
-          )}
-        </View>
+      <LinearGradient colors={[Colors.background, Colors.surface, Colors.surfaceDark]} style={{ flex: 1, width: "100%", alignItems: "flex-start", justifyContent: "flex-start", paddingTop: DimensionHelper.hp("1%"), paddingLeft: DimensionHelper.wp("1%") }}>
+        {slots.length <= 1 && (
+          // No category choice to make: either the site has a single school type with nothing
+          // scheduled today (one with a lesson opens it directly), or none is known yet.
+          <EmptyState
+            icon="event-busy"
+            message={t("cbnToday.notScheduled", "No adventures scheduled yet. Schedule a new lesson to plan your children's next adventure.")}
+            actionLabel={t("contentBrowser.browseAllLessons", "Browse All Lessons")}
+            onAction={() => props.navigateTo("contentBrowser", { providerId: props.providerId, folderStack: [] })}
+          />
+        )}
+        {/* Padding inside the scroll area leaves room for the focused tile's 1.08 zoom and border, which the edge would clip. */}
+        <ScrollView style={{ width: "100%" }} contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", paddingTop: DimensionHelper.hp("3%"), paddingHorizontal: DimensionHelper.wp("1%") }}>
+          {slots.length > 1 && slots.map((slot, index) => {
+            const { category, lesson } = slot;
+            // The two school types the app has artwork for; any other uses the site's own name.
+            const tile = category.key === "primary"
+              ? { brand: t("cbnToday.k6Brand", "Superbook Academy"), curriculum: t("cbnToday.k6Curriculum", "Primary School Curriculum"), image: K6_ROBOT_IMAGE }
+              : category.key === "preschool"
+                ? { brand: t("cbnToday.preschoolBrand", "GizmoGo!"), curriculum: t("cbnToday.preschoolCurriculum", "Preschool Curriculum"), image: PRESCHOOL_ROBOT_IMAGE }
+                : { brand: categoryName(t, category) || t("cbnToday.k6Brand", "Superbook Academy"), curriculum: "", image: null };
+            return (
+              <React.Fragment key={category.key}>
+                {categoryTile(
+                  category.key,
+                  tile.brand,
+                  tile.curriculum,
+                  tile.image,
+                  // Today's Lesson image; else built-in artwork; else (new types) the Browse image; else an icon.
+                  category.todayImage ?? (tile.image ? undefined : category.browseImage),
+                  lesson,
+                  () => lesson && handleSelectLesson(lesson),
+                  index === 0,
+                  index % TILES_PER_ROW === 0
+                )}
+              </React.Fragment>
+            );
+          })}
+        </ScrollView>
       </LinearGradient>
     </View>
   );

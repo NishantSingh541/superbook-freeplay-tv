@@ -14,6 +14,7 @@ import { MenuHeader, EmptyState, SkeletonCard } from "../components";
 import { StorageKeys } from "../helpers/StorageKeys";
 import { DateHelper } from "../helpers/DateHelper";
 import { SiteInfo } from "../helpers/SiteInfo";
+import { categoryName } from "../helpers/SiteCategories";
 
 type Props = {
   navigateTo(page: string, data?: any): void;
@@ -495,6 +496,8 @@ export const DownloadsScreen = (props: Props) => {
 
   useEffect(init, []);
 
+  const pickerCategoryName = pickerEntry ? categoryName(t, SiteInfo.getCategory(pickerEntry.category)) : "";
+
   return (
     <View style={{ ...Styles.menuScreen }} testID="downloads-root">
       <MenuHeader headerText={pickerEntry ? decodeEntities(pickerEntry.title) || t("downloads.header") : t("downloads.header")} />
@@ -503,8 +506,8 @@ export const DownloadsScreen = (props: Props) => {
           <Text style={{ color: Colors.textSubtle, fontSize: Typography?.labelLarge ?? 14 }}>
             {t("downloads.header", "Downloads")}
             {" › "}
-            {(SiteInfo.getCategoryKey(pickerEntry.category) === "preschool" ? t("cbnToday.preschoolCategory", "Preschool") : SiteInfo.getCategoryKey(pickerEntry.category) === "primary" ? t("cbnToday.primaryCategory", "Primary School") : "")}
-            {pickerEntry.category ? " › " : ""}
+            {pickerCategoryName}
+            {pickerCategoryName ? " › " : ""}
             {decodeEntities(pickerEntry.title)}
           </Text>
           <View style={{ flex: 1 }} />

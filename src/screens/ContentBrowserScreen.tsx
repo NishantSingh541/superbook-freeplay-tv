@@ -25,6 +25,8 @@ import { Styles, CachedData, ProviderAuthHelper, ProviderSettingsHelper, Colors,
 import { MenuHeader, SkeletonCard, EmptyState } from "../components";
 import { findNodeHandle as rnFindNodeHandle } from "react-native";
 import { decodeEntities } from "../helpers/TextHelper";
+import { SiteInfo } from "../helpers/SiteInfo";
+import { categoryName } from "../helpers/SiteCategories";
 
 const cardNodes: Record<string, any> = {};
 import { getProvider } from "../providers";
@@ -56,6 +58,8 @@ type Props = {
   /** Navigation stack of folders (empty = root level) */
   folderStack?: ContentFolder[];
 };
+
+type AutoFolder = ContentFolder & { autoEntered?: boolean };
 
 export const ContentBrowserScreen = (props: Props) => {
   const { t } = useTranslation();
@@ -94,6 +98,11 @@ export const ContentBrowserScreen = (props: Props) => {
   const provider = getProvider(props.providerId);
   const folderStack = props.folderStack || [];
   const currentFolder = folderStack.length > 0 ? folderStack[folderStack.length - 1] : null;
+  // A site with a single school type skips the one-tile category screen: Browse opens that
+  // category directly (marked autoEntered), and it then acts as the top level for Back,
+  // the header and the breadcrumbs.
+  const autoRoot = (folderStack[0] as AutoFolder | undefined)?.autoEntered === true;
+  const visibleStack = autoRoot ? folderStack.slice(1) : folderStack;
 
   const screenKey = `contentBrowser_${props.providerId}_${currentFolder?.id || "root"}`;
 
@@ -154,7 +163,24 @@ export const ContentBrowserScreen = (props: Props) => {
       console.log(`[Timing] Browse loaded in ${Date.now() - loadStartRef.current}ms`);
       failCountRef.current = 0;
 
-      setItems(data.map(i => ({ ...i, title: decodeEntities(i.title) })) as ContentItem[]);
+      // Only one category on this site (the admin may hide the others at any time): go straight in.
+      if (!currentFolder && data.length === 1 && isContentFolder(data[0]) && !data[0].isLeaf) {
+        console.log(`[ContentBrowser] Single category "${data[0].title}", opening it directly`);
+        props.navigateTo("contentBrowser", {
+          providerId: props.providerId,
+          folderStack: [{ ...data[0], title: categoryName(t, SiteInfo.getCategory(Number(data[0].id))) || decodeEntities(data[0].title), autoEntered: true } as AutoFolder]
+        });
+        return;
+      }
+
+      // Top level = school types: show the name the admin set for the TV (or the app's translated
+      // name for Primary/Preschool), the same as Today's Lesson, instead of the raw term name.
+      const titled = (i: ContentItem) => {
+        const own = decodeEntities(i.title);
+        if (currentFolder) return own;
+        return categoryName(t, SiteInfo.getCategory(Number(i.id))) || own;
+      };
+      setItems(data.map(i => ({ ...i, title: titled(i) })) as ContentItem[]);
       setLoading(false);
       // Allow sidebar to expand via focus now that content is loaded
       CachedData.preventSidebarExpand = false;
@@ -269,12 +295,16 @@ export const ContentBrowserScreen = (props: Props) => {
     const savedIndex = CachedData.lastFocusedIndex[screenKey];
     const shouldFocus = !props.sidebarExpanded && !initialFocusSet.current
       && (savedIndex !== undefined ? index === savedIndex : index === 0);
-    // Client-provided branded artwork for known category tiles, used in
-    // place of the generic provider-logo fallback.
+    // School type tiles (top level): the site's own image (ACF, sent as the folder thumbnail)
+    // wins; without one, Primary and Preschool use the artwork built into the app.
     const titleLower = folder.title.trim().toLowerCase();
-    const localOverrideImage = titleLower === "k-6" ? K6_TILE_IMAGE
-      : titleLower === "preschool" ? PRESCHOOL_TILE_IMAGE
-        : null;
+    const categoryKey = folderStack.length === 0 ? SiteInfo.getCategoryKey(Number(folder.id)) : null;
+    const isPrimaryTile = categoryKey === "primary" || (folderStack.length === 0 && titleLower === "k-6");
+    const isPreschoolTile = categoryKey === "preschool" || (folderStack.length === 0 && titleLower === "preschool");
+    const localOverrideImage = folder.thumbnail ? null
+      : isPrimaryTile ? K6_TILE_IMAGE
+        : isPreschoolTile ? PRESCHOOL_TILE_IMAGE
+          : null;
     const folderImage = folder.thumbnail || currentFolder?.thumbnail || provider?.logos.dark;
     const isLogoFallback = !folder.thumbnail && !currentFolder?.thumbnail;
     const isSvg = folderImage?.toLowerCase().endsWith(".svg");
@@ -592,7 +622,7 @@ export const ContentBrowserScreen = (props: Props) => {
   };
 
   const handleBack = () => {
-    if (folderStack.length > 0) {
+    if (visibleStack.length > 0) {
       // Go up one level
       const newStack = folderStack.slice(0, -1);
       if (newStack.length === 0) {
@@ -644,16 +674,16 @@ export const ContentBrowserScreen = (props: Props) => {
   // Lessons" heading instead of the provider's display name, per client
   // request — sub-folder screens still show their own titles below.
   let headerText = t("contentBrowser.browseAllLessons", "Browse All Lessons");
-  if (currentFolder) {
+  if (currentFolder && visibleStack.length > 0) {
     headerText = displayTitle(currentFolder.title);
   }
 
-  const breadcrumbs = [provider?.name || t("contentBrowser.header"), ...folderStack.map(f => displayTitle(f.title))];
+  const breadcrumbs = [provider?.name || t("contentBrowser.header"), ...visibleStack.map(f => displayTitle(f.title))];
 
   return (
     <View style={{ ...Styles.menuScreen }} testID={`content-browser-root-${currentFolder?.id || "root"}`}>
       <MenuHeader headerText={headerText} />
-      {folderStack.length > 0 && (
+      {visibleStack.length > 0 && (
         <View
           style={{
             flexDirection: "row",

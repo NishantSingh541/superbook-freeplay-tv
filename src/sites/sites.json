@@ -17,8 +17,8 @@
       "rtl": false,
       "enabled": true,
       "categories": {
-        "preschool": 455,
-        "primary": 454
+        "primary": 454,
+        "preschool": 455
       }
     },
     {
@@ -232,8 +232,8 @@
       "enabled": false,
       "devOnly": true,
       "categories": {
-        "preschool": 455,
-        "primary": 454
+        "primary": 454,
+        "preschool": 455
       }
     }
   ]

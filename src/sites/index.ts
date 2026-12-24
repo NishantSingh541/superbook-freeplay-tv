@@ -38,11 +38,14 @@ export interface SiteEntry {
    * C1: fallback category term IDs, used only until the site's GET /info has
    * answered once (or for sites still on plugin 1.0.0, which has no /info).
    */
-  categories?: Partial<Record<CategoryKey, number>>;
+  categories?: Record<CategoryKey, number>;
 }
 
-/** The two school types the app shows. Keys match the plugin's /info "categories[].key". */
-export type CategoryKey = "preschool" | "primary";
+/**
+ * A school type's stable key, matching the plugin's /info "categories[].key".
+ * "primary" and "preschool" have app artwork; a site can add more.
+ */
+export type CategoryKey = string;
 
 interface SitesFile {
   defaultSiteId: string;
