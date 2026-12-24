@@ -1,6 +1,7 @@
 /**
- * A8 (as agreed with Nishant): the screen layout never mirrors, but text in
- * right-to-left languages (Arabic, Farsi, Hebrew, Urdu) reads right to left.
+ * A8: text in right-to-left languages (Arabic, Farsi, Hebrew, Urdu) reads
+ * right to left, in either layout direction (LayoutDirection.ts mirrors the
+ * layout only for right-to-left sites).
  *
  * Android already lays out each line by its first "strong" letter, so Arabic
  * words, punctuation and numbers come out right. The one case it gets wrong
