@@ -5,19 +5,23 @@ import { getActiveSite } from "../sites";
 import { StorageKeys } from "./StorageKeys";
 
 /**
- * A8: the layout direction follows the site, never the TV's language.
- * An English site stays left-to-right on a TV set to Arabic; an Arabic site
- * (rtl: true in sites.json) is right-to-left on a TV set to English.
+ * A8: the screen layout is always left-to-right (sidebar on the left, cards
+ * left to right), whatever the TV's language and whatever the site. Nishant
+ * decided (2026-12-24) that right-to-left languages change only how their
+ * text reads, not the layout; see TextDirection.ts for the text side.
  *
- * Android only applies a direction change when React Native starts, so when
- * the saved direction differs from the site's, the app restarts itself once.
+ * Without this, React Native mirrors the whole app on a TV set to Arabic.
+ * Android only applies the setting when React Native starts, so if the saved
+ * state is mirrored (an Arabic TV's first launch, or an older test build), the
+ * app restarts itself once.
+ *
+ * The start/end styles (A11) and the helpers below keep working if CBN ever
+ * wants a mirrored layout: that would only need wantRtl to return site.rtl.
  */
 export class LayoutDirection {
-  /** The site wants right-to-left. */
+  /** Mirrored layout wanted: never, by decision (text direction is handled per string). */
   static get wantRtl(): boolean {
-    // EXPO_PUBLIC_FORCE_RTL=1 is a build-time switch for testing RTL layout against an English
-    // site's real content (e.g. us-dev); release builds never set it.
-    return process.env.EXPO_PUBLIC_FORCE_RTL === "1" || !!getActiveSite().rtl;
+    return false;
   }
 
   /**
@@ -30,7 +34,7 @@ export class LayoutDirection {
     I18nManager.allowRTL(want);
     I18nManager.forceRTL(want);
     const ok = I18nManager.isRTL === want;
-    console.log(`[Direction] ${getActiveSite().id}: site wants ${want ? "RTL" : "LTR"}, layout is ${I18nManager.isRTL ? "RTL" : "LTR"}${ok ? "" : " -> restarting once"}`);
+    console.log(`[Direction] ${getActiveSite().id}: layout should be ${want ? "RTL" : "LTR"}${getActiveSite().rtl ? " (right-to-left text site)" : ""}, layout is ${I18nManager.isRTL ? "RTL" : "LTR"}${ok ? "" : " -> restarting once"}`);
     return ok;
   }
 

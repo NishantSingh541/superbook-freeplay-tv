@@ -1,6 +1,7 @@
 import { CachedData } from "./CachedData";
 import { StorageKeys } from "./StorageKeys";
 import { TimeoutHelper } from "./TimeoutHelper";
+import { rtlText } from "./TextDirection";
 import { getActiveSite, type CategoryKey } from "../sites";
 import { parseCategories, pickCategories, findById, findByKey, describeCategories, sameCategories, type SiteCategory } from "./SiteCategories";
 
@@ -116,7 +117,8 @@ export class SiteInfo {
 
   /** The active site's school types, in the site's order. */
   static getCategories(): SiteInfoCategory[] {
-    return pickCategories(info?.categories, getActiveSite().categories);
+    // A8: right-to-left labels (Arabic, Farsi) read right to left even when they start with a Latin word.
+    return pickCategories(info?.categories, getActiveSite().categories).map(c => (c.label ? { ...c, label: rtlText(c.label) } : c));
   }
 
   /** Term ID for a school type on the active site, or null if this site doesn't have it. */

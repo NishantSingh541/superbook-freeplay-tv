@@ -25,6 +25,7 @@
     "test:dates": "node --experimental-strip-types --no-warnings --test scripts/test-date-format.ts",
     "test:language": "node --experimental-strip-types --no-warnings --test scripts/test-language.ts",
     "test:categories": "node --experimental-strip-types --no-warnings --test scripts/test-site-categories.ts",
+    "test:textdir": "node --experimental-strip-types --no-warnings --test scripts/test-text-direction.ts",
     "reset-provisioning": "cross-env EXPO_TV=1 eas credentials --platform ios"
   },
   "dependencies": {
