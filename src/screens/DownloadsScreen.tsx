@@ -14,6 +14,7 @@ import { MenuHeader, EmptyState, SkeletonCard } from "../components";
 import { StorageKeys } from "../helpers/StorageKeys";
 import { DateHelper } from "../helpers/DateHelper";
 import { SiteInfo } from "../helpers/SiteInfo";
+import { endFocusStop, crumbSeparator } from "../helpers/LayoutDirection";
 import { categoryName } from "../helpers/SiteCategories";
 
 type Props = {
@@ -245,7 +246,7 @@ export const DownloadsScreen = (props: Props) => {
           <TouchableHighlight
             testID={`download-lesson-${entry.downloadKey}${isFocused ? "-focused" : ""}`}
             ref={(el: any) => { cardNodes[entry.downloadKey] = el; }}
-            {...({ nextFocusRight: rowEnd && cardNodes[entry.downloadKey] ? rnFindNodeHandle(cardNodes[entry.downloadKey]) : undefined } as any)}
+            {...endFocusStop(rowEnd && cardNodes[entry.downloadKey] ? rnFindNodeHandle(cardNodes[entry.downloadKey]) : undefined)}
             underlayColor="transparent"
             onPress={() => setPickerEntry(entry)}
             onFocus={() => { CachedData.noteCardFocus(index % 3 === 0); setFocusedKey(entry.downloadKey); }}
@@ -277,7 +278,7 @@ export const DownloadsScreen = (props: Props) => {
           <TouchableHighlight
             testID={`download-lesson-delete-${entry.downloadKey}${isDeleteFocused ? "-focused" : ""}`}
             ref={(el: any) => { cardNodes[`${entry.downloadKey}-delete`] = el; }}
-            {...({ nextFocusRight: rowEnd && cardNodes[`${entry.downloadKey}-delete`] ? rnFindNodeHandle(cardNodes[`${entry.downloadKey}-delete`]) : undefined } as any)}
+            {...endFocusStop(rowEnd && cardNodes[`${entry.downloadKey}-delete`] ? rnFindNodeHandle(cardNodes[`${entry.downloadKey}-delete`]) : undefined)}
             underlayColor="rgba(255,0,0,0.5)"
             onPress={() => confirmDelete(entry)}
             onFocus={() => { CachedData.noteCardFocus(index % 3 === 0); setFocusedKey(`${entry.downloadKey}-delete`); }}
@@ -294,7 +295,7 @@ export const DownloadsScreen = (props: Props) => {
           >
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <Icon name="delete" size={DimensionHelper.wp("1.8%")} color={isDeleteFocused ? "#ff6b6b" : Colors.textLight} />
-              <Text style={{ ...Styles.smallerWhiteText, color: isDeleteFocused ? "#ff6b6b" : Colors.textLight, marginLeft: 6 }}>
+              <Text style={{ ...Styles.smallerWhiteText, color: isDeleteFocused ? "#ff6b6b" : Colors.textLight, marginStart: 6 }}>
                 {t("downloads.delete", "Delete")}
               </Text>
             </View>
@@ -315,7 +316,7 @@ export const DownloadsScreen = (props: Props) => {
           testID={`download-video-${cardKey}${isFocused ? "-focused" : ""}`}
           style={{ width: "100%" }}
           ref={(el: any) => { cardNodes[cardKey] = el; }}
-          {...({ nextFocusRight: (fileIndex % 3 === 2 || fileIndex === entry.messageFiles.length - 1) && cardNodes[cardKey] ? rnFindNodeHandle(cardNodes[cardKey]) : undefined } as any)}
+          {...endFocusStop((fileIndex % 3 === 2 || fileIndex === entry.messageFiles.length - 1) && cardNodes[cardKey] ? rnFindNodeHandle(cardNodes[cardKey]) : undefined)}
           underlayColor="transparent"
           onPress={() => playEntry(entry, fileIndex)}
           onFocus={() => { CachedData.noteCardFocus(fileIndex % 3 === 0); setFocusedKey(cardKey); }}
@@ -341,7 +342,7 @@ export const DownloadsScreen = (props: Props) => {
                 </View>
               )}
               {file.image && (
-                <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, justifyContent: "center", alignItems: "center" }}>
+                <View style={{ position: "absolute", top: 0, start: 0, end: 0, bottom: 0, justifyContent: "center", alignItems: "center" }}>
                   <View style={{ backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 30, padding: 8 }}>
                     <Icon name="play-arrow" size={DimensionHelper.wp("3%")} color="#fff" />
                   </View>
@@ -505,9 +506,9 @@ export const DownloadsScreen = (props: Props) => {
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: DimensionHelper.wp("2.5%"), paddingVertical: DimensionHelper.hp("1%"), backgroundColor: Colors.surfaceDark }}>
           <Text style={{ color: Colors.textSubtle, fontSize: Typography?.labelLarge ?? 14 }}>
             {t("downloads.header", "Downloads")}
-            {" › "}
+            {` ${crumbSeparator()} `}
             {pickerCategoryName}
-            {pickerCategoryName ? " › " : ""}
+            {pickerCategoryName ? ` ${crumbSeparator()} ` : ""}
             {decodeEntities(pickerEntry.title)}
           </Text>
           <View style={{ flex: 1 }} />

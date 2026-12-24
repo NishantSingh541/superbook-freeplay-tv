@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   nowPlayingBadge: {
     position: "absolute",
     top: 16,
-    left: 16,
+    start: 16,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.success,
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: DimensionHelper.wp("1.2%"),
     fontWeight: "700",
-    marginLeft: 4,
+    marginStart: 4,
     letterSpacing: 0.5
   }
 });

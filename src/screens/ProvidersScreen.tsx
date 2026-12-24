@@ -236,7 +236,7 @@ export const ProvidersScreen = (props: Props) => {
                   style={{
                     color: Colors.success,
                     fontSize: Typography.labelSmall,
-                    marginLeft: 4
+                    marginStart: 4
                   }}>
                   {t("common.connected")}
                 </Text>
@@ -322,7 +322,7 @@ export const ProvidersScreen = (props: Props) => {
         <View style={{ flex: 1 }}>
           <MenuHeader headerText={t("providers.header")} noBorder />
         </View>
-        <Text style={{ color: Colors.textDimmed, fontSize: Typography.labelSmall, paddingRight: DimensionHelper.wp("2%") }}>
+        <Text style={{ color: Colors.textDimmed, fontSize: Typography.labelSmall, paddingEnd: DimensionHelper.wp("2%") }}>
           v{pkg.version}
         </Text>
       </View>

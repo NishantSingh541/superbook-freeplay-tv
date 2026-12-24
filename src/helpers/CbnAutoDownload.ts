@@ -1,3 +1,4 @@
+import { SiteReach } from "./AuthStatus";
 import RNFS from "react-native-fs";
 import { CachedData } from "./CachedData";
 import { ProviderAuthHelper } from "./ProviderAuthHelper";
@@ -154,7 +155,13 @@ export class CbnAutoDownload {
       if (!provider?.getSchedules || !provider.getPlaylistByLessonId) return;
 
       const auth = await ProviderAuthHelper.refreshIfNeeded(CBN_PROVIDER_ID);
-      const schedules = await TimeoutHelper.withTimeout(provider.getSchedules(auth), 20000, "fetching schedules");
+      const { value: schedules, unreachable } = await SiteReach.track(() => TimeoutHelper.withTimeout(provider.getSchedules!(auth), 20000, "fetching schedules"));
+      if (unreachable) {
+        // Offline: the provider returns [] which would look like "no schedules". Change nothing
+        // (no queue reset, no cleanup) and try again on the next run.
+        console.log("[CbnAutoDownload] site unreachable, skipping this run (downloads kept as they are)");
+        return;
+      }
       console.log(`[CbnAutoDownload] fetched ${schedules.length} total schedule entries`);
 
       // Download only the current AND upcoming scheduled entries — not

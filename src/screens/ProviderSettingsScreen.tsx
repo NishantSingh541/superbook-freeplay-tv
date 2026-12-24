@@ -137,7 +137,7 @@ export const ProviderSettingsScreen = (props: Props) => {
           height: 10,
           borderRadius: 5,
           backgroundColor: active ? "#4caf50" : "#e53935",
-          marginRight: DimensionHelper.wp("1%")
+          marginEnd: DimensionHelper.wp("1%")
         }} />
         <Text style={{ color: Colors.textPrimary, fontSize: Typography.titleLarge }}>
           {t("providerSettings.accountStatus.label", "Account Status:")}
@@ -153,7 +153,7 @@ export const ProviderSettingsScreen = (props: Props) => {
     if (!logo) return null;
     const isSvg = logo.toLowerCase().endsWith(".svg");
     return (
-      <View style={{ width: DimensionHelper.wp("12%"), height: DimensionHelper.hp("8%"), justifyContent: "center", alignItems: "center", marginRight: DimensionHelper.wp("2%") }}>
+      <View style={{ width: DimensionHelper.wp("12%"), height: DimensionHelper.hp("8%"), justifyContent: "center", alignItems: "center", marginEnd: DimensionHelper.wp("2%") }}>
         {isSvg
           ? <SvgUri uri={logo} width="100%" height="100%" />
           : <Image source={{ uri: logo }} style={{ width: "100%", height: "100%" }} resizeMode="contain" />}
@@ -183,7 +183,7 @@ export const ProviderSettingsScreen = (props: Props) => {
         }}>
         <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
           <Icon name={value ? "check-box" : "check-box-outline-blank"} size={DimensionHelper.wp("3%")} color={value ? Colors.primary : Colors.textSubtle} />
-          <View style={{ flex: 1, marginLeft: DimensionHelper.wp("1.5%") }}>
+          <View style={{ flex: 1, marginStart: DimensionHelper.wp("1.5%") }}>
             <Text style={{ color: Colors.textPrimary, fontSize: Typography.titleLarge }}>{label}</Text>
             <Text style={{ color: Colors.textSubtle, fontSize: Typography.bodySmall, marginTop: 2 }}>{description}</Text>
           </View>
@@ -214,7 +214,7 @@ export const ProviderSettingsScreen = (props: Props) => {
         }}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Icon name="link-off" size={DimensionHelper.wp("2.5%")} color={Colors.error} />
-          <Text style={{ color: Colors.error, fontSize: Typography.titleLarge, marginLeft: DimensionHelper.wp("1%") }}>{t("providerSettings.disconnect")}</Text>
+          <Text style={{ color: Colors.error, fontSize: Typography.titleLarge, marginStart: DimensionHelper.wp("1%") }}>{t("providerSettings.disconnect")}</Text>
         </View>
       </TouchableHighlight>
     );
@@ -237,8 +237,8 @@ export const ProviderSettingsScreen = (props: Props) => {
     const deviceGb = Math.pow(2, Math.ceil(Math.log2(Math.max(1, usage.totalBytes / 1e9))));
 
     const legendItem = (color: string, label: string, bytes: number) => (
-      <View style={{ flexDirection: "row", alignItems: "center", marginRight: DimensionHelper.wp("2%"), marginTop: DimensionHelper.hp("0.8%") }}>
-        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color, marginRight: 6 }} />
+      <View style={{ flexDirection: "row", alignItems: "center", marginEnd: DimensionHelper.wp("2%"), marginTop: DimensionHelper.hp("0.8%") }}>
+        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color, marginEnd: 6 }} />
         <Text style={{ color: Colors.textSubtle, fontSize: Typography.bodySmall }}>{label} · {formatBytes(bytes)}</Text>
       </View>
     );

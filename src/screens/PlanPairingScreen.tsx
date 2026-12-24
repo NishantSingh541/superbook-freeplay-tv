@@ -296,7 +296,7 @@ export const PlanPairingScreen = (props: Props) => {
                 height: 8,
                 borderRadius: 4,
                 backgroundColor: Colors.primary,
-                marginRight: DimensionHelper.wp("1%")
+                marginEnd: DimensionHelper.wp("1%")
               }}
             />
             <Text

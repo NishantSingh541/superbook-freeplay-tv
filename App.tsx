@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigator } from "./src/navigation/Navigator";
 
 import { EnvironmentHelper } from "./src/helpers/EnvironmentHelper";
@@ -15,6 +15,7 @@ import branding from "./branding.json";
 import "./src/i18n";
 import { TelemetryHelper } from "./src/helpers/TelemetryHelper";
 import { SiteInfo } from "./src/helpers/SiteInfo";
+import { LayoutDirection } from "./src/helpers/LayoutDirection";
 
 const PLAN_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 // More frequent than PlanSync — CBN's schedule can change daily, and we
@@ -60,6 +61,8 @@ Sentry.init({
 });
 
 EnvironmentHelper.init();
+// A8: layout direction from the site (not the TV language), before anything renders.
+const directionOkAtStart = LayoutDirection.apply();
 // A10: site and language tags on Sentry and Firebase events.
 TelemetryHelper.init();
 
@@ -74,6 +77,13 @@ const checkForUpdates = async () => {
 
 const App = () => {
   LogBox.ignoreLogs(["new NativeEventEmitter"]);
+  // Wrong direction: show nothing for the moment the one-time restart takes.
+  const [directionOk, setDirectionOk] = useState(directionOkAtStart);
+  useEffect(() => {
+    if (directionOk) { LayoutDirection.clearRestartFlag(); return; }
+    // Resolves only if the restart didn't happen (already tried, or it failed): show the app anyway.
+    LayoutDirection.restartOnce().then(() => setDirectionOk(true));
+  }, []);
 
   useEffect(() => {
     ErrorHelper.init();
@@ -90,7 +100,11 @@ const App = () => {
     MembershipHelper.loadCachedStatus().then(() => MembershipHelper.checkStatus("cbn"));
     const membershipInterval = setInterval(() => { MembershipHelper.checkIfDue("cbn"); }, MEMBERSHIP_CHECK_POLL_MS);
     const appStateSub = AppState.addEventListener("change", state => {
-      if (state === "active") MembershipHelper.checkStatus("cbn");
+      if (state === "active") {
+        MembershipHelper.checkStatus("cbn");
+        // Pick up school types renamed, added or hidden while the app sat in the background.
+        SiteInfo.refresh();
+      }
     });
 
     // Self-rescheduling setTimeout instead of a fixed setInterval, so a
@@ -117,6 +131,7 @@ const App = () => {
     };
   }, []);
 
+  if (!directionOk) return null;
   return <Navigator />;
 
 };

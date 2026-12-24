@@ -153,7 +153,8 @@ export const ProviderDownloadScreen = (props: Props) => {
     }
 
     if (mode === "choosing") {
-      const btnBase = { width: DimensionHelper.wp("18%"), height: DimensionHelper.hp("7%"), borderRadius: 12, justifyContent: "center" as const, alignItems: "center" as const, borderWidth: 3 };
+      // A12: minHeight + padding, so taller scripts (Thai, Burmese) grow the button instead of clipping.
+      const btnBase = { width: DimensionHelper.wp("18%"), minHeight: DimensionHelper.hp("7%"), paddingVertical: DimensionHelper.hp("0.8%"), borderRadius: 12, justifyContent: "center" as const, alignItems: "center" as const, borderWidth: 3 };
       const focusedStyle = { backgroundColor: Colors.focusFill, borderColor: Colors.focusFill, transform: [{ scale: 1.08 }] };
       const unfocusedStyle = { backgroundColor: Colors.surface, borderColor: Colors.borderSubtle };
       return (<>
@@ -191,10 +192,10 @@ export const ProviderDownloadScreen = (props: Props) => {
           <Text style={{ ...Styles.smallerWhiteText, color: Colors.textLight }}>{props.description}</Text>
         )}
         <Animated.View style={{ opacity: buttonFadeAnim }}>
-          <TouchableHighlight testID="pd-play-btn" style={{ backgroundColor: Colors.focusFill, width: DimensionHelper.wp("18%"), height: DimensionHelper.hp("7%"), marginTop: DimensionHelper.hp("1%"), borderRadius: 12, justifyContent: "center", alignItems: "center", flexDirection: "row", borderWidth: 3, borderColor: Colors.focusFill, transform: [{ scale: 1.08 }] }} underlayColor={Colors.focusFill} onPress={() => { handleStart(); }} hasTVPreferredFocus={true}>
+          <TouchableHighlight testID="pd-play-btn" style={{ backgroundColor: Colors.focusFill, width: DimensionHelper.wp("18%"), minHeight: DimensionHelper.hp("7%"), paddingVertical: DimensionHelper.hp("0.8%"), marginTop: DimensionHelper.hp("1%"), borderRadius: 12, justifyContent: "center", alignItems: "center", flexDirection: "row", borderWidth: 3, borderColor: Colors.focusFill, transform: [{ scale: 1.08 }] }} underlayColor={Colors.focusFill} onPress={() => { handleStart(); }} hasTVPreferredFocus={true}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <Icon name="play-arrow" size={DimensionHelper.wp("2.5%")} color={Colors.focusText} />
-              <Text style={{ ...Styles.smallWhiteText, color: Colors.focusText, marginLeft: 4 }} numberOfLines={1}>{t("providerDownload.start")}</Text>
+              <Text style={{ ...Styles.smallWhiteText, color: Colors.focusText, marginStart: 4 }} numberOfLines={1}>{t("providerDownload.start")}</Text>
             </View>
           </TouchableHighlight>
         </Animated.View>
@@ -214,8 +215,8 @@ export const ProviderDownloadScreen = (props: Props) => {
           <Text style={{ ...Styles.smallerWhiteText, color: Colors.textLight }}>{props.description}</Text>
         )}
         <View style={{ width: DimensionHelper.wp("35%"), height: buttonHeight, marginTop: DimensionHelper.hp("1%"), borderRadius: 5, overflow: "hidden", backgroundColor: Colors.progressBackground, position: "relative" }}>
-          <View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${progress}%`, backgroundColor: Colors.primaryDark, borderRadius: 5 }} />
-          <TouchableHighlight style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, justifyContent: "center", alignItems: "center" }} underlayColor={"rgba(255,255,255,0.1)"}>
+          <View style={{ position: "absolute", start: 0, top: 0, bottom: 0, width: `${progress}%`, backgroundColor: Colors.primaryDark, borderRadius: 5 }} />
+          <TouchableHighlight style={{ position: "absolute", start: 0, top: 0, end: 0, bottom: 0, justifyContent: "center", alignItems: "center" }} underlayColor={"rgba(255,255,255,0.1)"}>
             <Text style={{ ...Styles.smallWhiteText }} numberOfLines={1}>{t("providerDownload.downloadingItem", { current: cachedItems + 1, total: totalItems })}</Text>
           </TouchableHighlight>
         </View>
@@ -406,7 +407,7 @@ export const ProviderDownloadScreen = (props: Props) => {
   const content = (
     <LinearGradient colors={["rgba(0, 0, 0, 1)", "rgba(0, 0, 0, 0)"]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }}>
       <View style={{ flex: 9, justifyContent: "flex-end", flexDirection: "column" }}>
-        <View style={{ justifyContent: "flex-start", flexDirection: "row", paddingLeft: DimensionHelper.wp("5%") }}>
+        <View style={{ justifyContent: "flex-start", flexDirection: "row", paddingStart: DimensionHelper.wp("5%") }}>
           <View style={{ maxWidth: "60%" }}>
             {getContent()}
           </View>
@@ -424,7 +425,7 @@ export const ProviderDownloadScreen = (props: Props) => {
         </ImageBackground>
       ) : background?.isSvg ? (
         <View style={{ flex: 1, width: "100%" }}>
-          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, justifyContent: "center", alignItems: "center", opacity: 0.3 }}>
+          <View style={{ position: "absolute", top: 0, start: 0, end: 0, bottom: 0, justifyContent: "center", alignItems: "center", opacity: 0.3 }}>
             <SvgUri uri={background.uri} width="50%" height="50%" />
           </View>
           {content}

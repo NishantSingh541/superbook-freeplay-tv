@@ -37,12 +37,16 @@ export const StorageKeys = {
   downloadIndexPrefix: () => siteKey("downloadIndex_"),
   /** Cached GET /info answer from the site (C1). */
   siteInfo: () => siteKey("site_info"),
+  /** Last Today's Lesson answer per school type, for offline starts (UC-D-02). */
+  todayLessons: () => siteKey("today_lessons"),
 
   // ---- global keys ----------------------------------------------------
   deviceId: "freeplay_deviceId",
   resolution: "resolution",
   storageBannerDismissed: "storage_banner_dismissed",
-  cacheMigrationFlag: "cache_to_documents_migrated_v1"
+  cacheMigrationFlag: "cache_to_documents_migrated_v1",
+  /** A8: direction ("rtl"/"ltr") we already restarted once for, so a failed switch can't loop. */
+  directionRestartTried: "layout_direction_restart_tried"
 } as const;
 
 /** Folder that holds this site's downloaded videos: <DocumentDirectoryPath>/<site id>. */

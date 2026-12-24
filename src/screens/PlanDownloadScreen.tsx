@@ -221,7 +221,7 @@ export const PlanDownloadScreen = (props: Props) => {
       style={{ flex: 1 }}
     >
       <View style={{ flex: 9, justifyContent: "flex-end", flexDirection: "column" }}>
-        <View style={{ justifyContent: "flex-start", flexDirection: "row", paddingLeft: DimensionHelper.wp("5%") }}>
+        <View style={{ justifyContent: "flex-start", flexDirection: "row", paddingStart: DimensionHelper.wp("5%") }}>
           <View style={{ maxWidth: "60%" }}>{getContent()}</View>
         </View>
       </View>

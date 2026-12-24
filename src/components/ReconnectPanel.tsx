@@ -56,7 +56,7 @@ export const ReconnectPanel = ({ onReconnect, onOpenDownloads }: Props) => {
       testID="reconnect-panel"
       style={{
         position: "absolute",
-        top: 0, left: 0, right: 0, bottom: 0,
+        top: 0, start: 0, end: 0, bottom: 0,
         backgroundColor: bg,
         alignItems: "center",
         justifyContent: "center",
@@ -79,7 +79,7 @@ export const ReconnectPanel = ({ onReconnect, onOpenDownloads }: Props) => {
       <Text style={{ color: "#FFFFFF", fontSize: DimensionHelper.wp("2.2%"), fontWeight: "700", textAlign: "center" }}>
         {t("reconnect.title", "This TV needs to reconnect")}
       </Text>
-      <Text style={{ color: textSecondary, fontSize: DimensionHelper.wp("1.35%"), textAlign: "center", marginTop: DimensionHelper.hp("1.5%"), lineHeight: DimensionHelper.wp("2%") }}>
+      <Text style={{ color: textSecondary, fontSize: DimensionHelper.wp("1.35%"), textAlign: "center", marginTop: DimensionHelper.hp("1.5%") }}>
         {t("reconnect.message", "The sign-in for this TV is no longer valid, so new lessons can't be loaded. Reconnect to sign in again. Lessons already downloaded still play from Downloads.")}
       </Text>
       <View style={{ flexDirection: "row", marginTop: DimensionHelper.hp("4%") }}>

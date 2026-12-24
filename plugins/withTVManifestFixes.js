@@ -36,6 +36,14 @@ function withAndroidTVManifestFixes(config) {
         '$1\n  <uses-feature android:name="android.hardware.faketouch" android:required="false"/>'
       );
 
+      // A8: right-to-left sites (Arabic) need RTL support declared on the
+      // application, or Android ignores React Native's forced direction.
+      if (/android:supportsRtl="false"/.test(manifest)) {
+        manifest = manifest.replace(/android:supportsRtl="false"/, 'android:supportsRtl="true"');
+      } else if (!/android:supportsRtl=/.test(manifest)) {
+        manifest = manifest.replace(/<application\b/, '<application android:supportsRtl="true"');
+      }
+
       fs.writeFileSync(manifestPath, manifest, "utf-8");
       return config;
     }

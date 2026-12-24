@@ -116,8 +116,8 @@ export const StorageWarningBanner = () => {
       pointerEvents="box-none"
       style={{
         position: "absolute",
-        left: DimensionHelper.wp("2%"),
-        right: DimensionHelper.wp("2%"),
+        start: DimensionHelper.wp("2%"),
+        end: DimensionHelper.wp("2%"),
         bottom: DimensionHelper.hp("3%"),
         zIndex: 1000,
         elevation: 10
@@ -138,7 +138,7 @@ export const StorageWarningBanner = () => {
         name={icon}
         size={DimensionHelper.hp("4.5%")}
         color={color}
-        style={{ marginRight: DimensionHelper.wp("1.2%") }}
+        style={{ marginEnd: DimensionHelper.wp("1.2%") }}
       />
       <View style={{ flex: 1 }} pointerEvents="none">
         <Text style={{ color: "#FFFFFF", fontSize: DimensionHelper.wp("1.4%"), fontWeight: "600" }}>
@@ -160,7 +160,7 @@ export const StorageWarningBanner = () => {
         onFocus={() => setCloseFocused(true)}
         onBlur={() => setCloseFocused(false)}
         style={{
-          marginLeft: DimensionHelper.wp("1.2%"),
+          marginStart: DimensionHelper.wp("1.2%"),
           width: closeSize,
           height: closeSize,
           borderRadius: closeSize / 2,

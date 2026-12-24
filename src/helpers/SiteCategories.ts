@@ -78,9 +78,9 @@ export function sameCategories(a: SiteCategory[], b: SiteCategory[]): boolean {
   return sig(a) === sig(b);
 }
 
-/** One line for the log: "primary=454 preschool=455 teens=812". */
+/** One line for the log: 'primary=454 "Primary School", teens=812 "Teens"'. */
 export function describeCategories(list: SiteCategory[]): string {
-  return list.length ? list.map(c => `${c.key}=${c.id}`).join(" ") : "none";
+  return list.length ? list.map(c => `${c.key}=${c.id}${c.label ? ` "${c.label}"` : ""}`).join(", ") : "none";
 }
 
 type TFn = (key: string, fallback: string) => string;

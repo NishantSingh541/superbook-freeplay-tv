@@ -1,4 +1,5 @@
 import { DateHelper } from "./DateHelper";
+import { rtlText } from "./TextDirection";
 
 const NAMED: Record<string, string> = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
@@ -26,7 +27,8 @@ export const decodeEntities = (s?: string | null): string => {
   let out = s.replace(BREAKS, " ").replace(TAGS, "");
   out = decode(out);
   out = out.replace(BREAKS, " ").replace(TAGS, ""); // tags that were stored escaped (&lt;b&gt;)
-  return out.replace(/\s+/g, " ").trim();
+  // A8: right-to-left titles from the site (Arabic, Farsi) read right to left even when they start with a Latin word.
+  return rtlText(out.replace(/\s+/g, " ").trim());
 };
 
 /** "2026-09-27" -> "Sep 27, 2026" (or "September 27, 2026") in the app's locale, Gregorian (A6). */
