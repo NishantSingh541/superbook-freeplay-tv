@@ -411,7 +411,7 @@ export const ProviderOAuthScreen = (props: Props) => {
                 height: 8,
                 borderRadius: 4,
                 backgroundColor: Colors.primary,
-                marginRight: DimensionHelper.wp("1%")
+                marginEnd: DimensionHelper.wp("1%")
               }}
             />
             <Text
@@ -448,8 +448,8 @@ export const ProviderOAuthScreen = (props: Props) => {
           style={{
             position: "absolute",
             bottom: DimensionHelper.hp("4%"),
-            left: 0,
-            right: 0,
+            start: 0,
+            end: 0,
             alignItems: "center"
           }}>
           <TouchableHighlight

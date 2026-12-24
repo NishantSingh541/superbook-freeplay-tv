@@ -128,6 +128,10 @@ const styles = StyleSheet.create({
     bottom: 0
   },
   bottomBar: {
+    // A11 exception: the player bar stays left-to-right on RTL sites, so the seek bar, dragging it
+    // and the remote's left (back 10 s) / right (forward 10 s) keys all agree. The left/right
+    // styles in this file are therefore intentional.
+    direction: "ltr",
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.6)",

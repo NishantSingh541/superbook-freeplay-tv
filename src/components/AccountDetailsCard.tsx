@@ -127,7 +127,7 @@ export const AccountDetailsCard = ({ providerId = "cbn", membershipActive }: Pro
             backgroundColor: primary,
             alignItems: "center",
             justifyContent: "center",
-            marginRight: DimensionHelper.wp("1.2%")
+            marginEnd: DimensionHelper.wp("1.2%")
           }}>
           <Text style={{ color: "#FFFFFF", fontSize: DimensionHelper.wp("1.6%"), fontWeight: "700" }}>
             {initialsOf(name)}
@@ -142,7 +142,7 @@ export const AccountDetailsCard = ({ providerId = "cbn", membershipActive }: Pro
             {roleLabel && (
               <View
                 style={{
-                  marginLeft: DimensionHelper.wp("0.8%"),
+                  marginStart: DimensionHelper.wp("0.8%"),
                   paddingHorizontal: DimensionHelper.wp("0.6%"),
                   paddingVertical: 2,
                   borderRadius: 6,
@@ -173,7 +173,7 @@ export const AccountDetailsCard = ({ providerId = "cbn", membershipActive }: Pro
             borderColor: statusColor,
             backgroundColor: authExpired ? "rgba(245,158,11,0.12)" : membershipActive ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)"
           }}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: statusColor, marginRight: 8 }} />
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: statusColor, marginEnd: 8 }} />
           <Text style={{ color: statusColor, fontSize: DimensionHelper.wp("1.2%"), fontWeight: "700" }}>
             {statusText}
           </Text>
@@ -191,7 +191,7 @@ export const AccountDetailsCard = ({ providerId = "cbn", membershipActive }: Pro
           paddingHorizontal: DimensionHelper.wp("1.5%")
         }}>
         {details.map(([label, value]) => (
-          <View key={label} style={{ width: "33%", paddingRight: DimensionHelper.wp("1%") }}>
+          <View key={label} style={{ width: "33%", paddingEnd: DimensionHelper.wp("1%") }}>
             <Text style={{ color: textSecondary, fontSize: DimensionHelper.wp("0.95%"), fontWeight: "600", letterSpacing: 0.8 }}>
               {label.toUpperCase()}
             </Text>

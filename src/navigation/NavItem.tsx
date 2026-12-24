@@ -174,7 +174,7 @@ export const NavItem = React.forwardRef((props: Props, ref) => {
               fontSize: DimensionHelper.wp("1.4%"),
               color: color,
               flex: 1,
-              marginLeft: DimensionHelper.wp("0.6%"),
+              marginStart: DimensionHelper.wp("0.6%"),
               textAlign: "left"
             }}>
             {props.text}

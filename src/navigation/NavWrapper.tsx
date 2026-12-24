@@ -1,4 +1,5 @@
 import { DimensionHelper } from "../helpers/DimensionHelper";
+import { isRtl } from "../helpers/LayoutDirection";
 import {
   Animated,
   Easing,
@@ -117,8 +118,12 @@ export const NavWrapper = (props: Props) => {
   const tvEventHandler = (evt: any) => {
     const eventType = evt && (evt.eventType || evt.eventName || evt.type);
     const keyCode = evt && (evt.keyCode || evt.which);
-    const isRight = eventType === "right" || keyCode === 22;
-    const isLeft = eventType === "left" || keyCode === 21;
+    const pressedRight = eventType === "right" || keyCode === 22;
+    const pressedLeft = eventType === "left" || keyCode === 21;
+    // A11: the sidebar sits on the start side (left in LTR, right in RTL). "isLeft" below means
+    // "toward the sidebar" and "isRight" "away from it", so the same logic works both ways.
+    const isRight = isRtl() ? pressedLeft : pressedRight;
+    const isLeft = isRtl() ? pressedRight : pressedLeft;
 
     if (isRight && props.sidebarExpanded) {
       props.sidebarState(false);

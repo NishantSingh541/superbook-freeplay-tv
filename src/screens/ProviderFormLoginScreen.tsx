@@ -317,8 +317,8 @@ export const ProviderFormLoginScreen = (props: Props) => {
             style={{
               position: "absolute",
               bottom: DimensionHelper.hp("4%"),
-              left: 0,
-              right: 0,
+              start: 0,
+              end: 0,
               alignItems: "center"
             }}>
             <TouchableHighlight

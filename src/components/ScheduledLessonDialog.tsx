@@ -57,7 +57,7 @@ const DialogButton = ({ label, onPress, destructive, preferred, testID }: Button
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={{
-        marginLeft: DimensionHelper.wp("1%"),
+        marginStart: DimensionHelper.wp("1%"),
         paddingVertical: DimensionHelper.hp("1.4%"),
         paddingHorizontal: DimensionHelper.wp("2%"),
         borderRadius: 999,
@@ -135,7 +135,7 @@ export const ScheduledLessonDialogHost = () => {
             padding: DimensionHelper.wp("2%")
           }}>
           <View style={{ flexDirection: "row" }}>
-            <View style={{ flex: 1, paddingRight: isMember || !schedulerUrl ? 0 : DimensionHelper.wp("2%") }}>
+            <View style={{ flex: 1, paddingEnd: isMember || !schedulerUrl ? 0 : DimensionHelper.wp("2%") }}>
               <Text style={{ color: textPrimary, fontSize: DimensionHelper.wp("1.9%"), fontWeight: "700" }}>
                 {t("downloads.scheduledDeleteTitle", "This lesson is currently scheduled")}
               </Text>
@@ -144,7 +144,7 @@ export const ScheduledLessonDialogHost = () => {
                   {args.title}
                 </Text>
               )}
-              <Text style={{ color: textPrimary, fontSize: DimensionHelper.wp("1.3%"), lineHeight: DimensionHelper.wp("1.9%"), marginTop: DimensionHelper.hp("1.5%") }}>
+              <Text style={{ color: textPrimary, fontSize: DimensionHelper.wp("1.3%"), marginTop: DimensionHelper.hp("1.5%") }}>
                 {body}
               </Text>
               {!isMember && !!schedulerUrl && (

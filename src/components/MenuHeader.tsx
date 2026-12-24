@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { mirrorInRtl } from "../helpers/LayoutDirection";
 import { Styles, Colors, Typography } from "../helpers";
 import { View, Text, TouchableOpacity } from "react-native";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
@@ -20,7 +21,7 @@ export const MenuHeader = (props: Props) => {
         <TouchableOpacity
           onPress={props.onpress}
           accessibilityLabel={t("menu.back")}
-          style={{ paddingRight: 16 }}>
+          style={{ paddingEnd: 16 }}>
           <View
             style={{
               width: 40,
@@ -34,6 +35,8 @@ export const MenuHeader = (props: Props) => {
               name={"keyboard-arrow-left"}
               color={Colors.textPrimary}
               size={28}
+              // A11.4: "back" points toward the start side, so it flips in RTL.
+              style={mirrorInRtl()}
             />
           </View>
         </TouchableOpacity>
@@ -42,7 +45,7 @@ export const MenuHeader = (props: Props) => {
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
-        style={{ ...Styles.H2, fontSize: Typography.heading3, flexShrink: 1, marginRight: 12, color: Colors.textPrimary }}>
+        style={{ ...Styles.H2, fontSize: Typography.heading3, flexShrink: 1, marginEnd: 12, color: Colors.textPrimary }}>
         {props.headerText}
       </Text>
       {props.badgeText && (
@@ -60,7 +63,7 @@ export const MenuHeader = (props: Props) => {
       )}
       <View style={{ flex: 1 }} />
       {props.dateText && (
-        <Text style={{ color: Colors.textSubtle, fontSize: 13, marginLeft: 16 }}>
+        <Text style={{ color: Colors.textSubtle, fontSize: 13, marginStart: 16 }}>
           {props.dateText}
         </Text>
       )}

@@ -26,6 +26,7 @@ import { MenuHeader, SkeletonCard, EmptyState } from "../components";
 import { findNodeHandle as rnFindNodeHandle } from "react-native";
 import { decodeEntities } from "../helpers/TextHelper";
 import { SiteInfo } from "../helpers/SiteInfo";
+import { endFocusStop, crumbSeparator } from "../helpers/LayoutDirection";
 import { categoryName } from "../helpers/SiteCategories";
 
 const cardNodes: Record<string, any> = {};
@@ -315,7 +316,7 @@ export const ContentBrowserScreen = (props: Props) => {
       <TouchableHighlight
         testID={`cb-folder-${folder.id}${isFocused ? "-focused" : ""}`}
         ref={(el: any) => { cardNodes[folder.id] = el; }}
-        {...({ nextFocusRight: (index % 3 === 2 || index === items.length - 1) && cardNodes[folder.id] ? rnFindNodeHandle(cardNodes[folder.id]) : undefined } as any)}
+        {...endFocusStop((index % 3 === 2 || index === items.length - 1) && cardNodes[folder.id] ? rnFindNodeHandle(cardNodes[folder.id]) : undefined)}
         style={styles.item}
         underlayColor="transparent"
         onPress={() => { CachedData.lastFocusedIndex[screenKey] = index; handleSelectFolder(folder, folderStack.length === 2 ? index : undefined); }}
@@ -465,7 +466,7 @@ export const ContentBrowserScreen = (props: Props) => {
       <TouchableHighlight
         testID={`cb-file-${file.id}${isFocused ? "-focused" : ""}`}
         ref={(el: any) => { cardNodes[file.id] = el; }}
-        {...({ nextFocusRight: (index % 3 === 2 || index === items.length - 1) && cardNodes[file.id] ? rnFindNodeHandle(cardNodes[file.id]) : undefined } as any)}
+        {...endFocusStop((index % 3 === 2 || index === items.length - 1) && cardNodes[file.id] ? rnFindNodeHandle(cardNodes[file.id]) : undefined)}
         style={{
           ...styles.item,
           borderRadius: 20,
@@ -510,8 +511,8 @@ export const ContentBrowserScreen = (props: Props) => {
                 style={{
                   position: "absolute",
                   top: 0,
-                  left: 0,
-                  right: 0,
+                  start: 0,
+                  end: 0,
                   bottom: 0,
                   justifyContent: "center",
                   alignItems: "center"
@@ -733,7 +734,7 @@ export const ContentBrowserScreen = (props: Props) => {
                       fontSize: Typography.labelLarge,
                       marginHorizontal: DimensionHelper.wp("0.6%")
                     }}>
-                    ›
+                    {crumbSeparator()}
                   </Text>
                 )}
               </View>
@@ -768,8 +769,8 @@ export const ContentBrowserScreen = (props: Props) => {
           style={{
             position: "absolute",
             top: 0,
-            left: 0,
-            right: 0,
+            start: 0,
+            end: 0,
             bottom: 0,
             backgroundColor: "rgba(0,0,0,0.65)",
             justifyContent: "center",

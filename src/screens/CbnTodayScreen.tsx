@@ -33,6 +33,7 @@ import { decodeEntities, formatScheduleDate } from "../helpers/TextHelper";
 import { MembershipHelper } from "../helpers/MembershipHelper";
 import { DateHelper } from "../helpers/DateHelper";
 import { SiteInfo, type SiteInfoCategory } from "../helpers/SiteInfo";
+import { endFocusStop, crumbSeparator } from "../helpers/LayoutDirection";
 import { categoryName } from "../helpers/SiteCategories";
 
 const cardNodes: Record<string, any> = {};
@@ -422,7 +423,7 @@ export const CbnTodayScreen = (props: Props) => {
                       fontSize: Typography.labelLarge,
                       marginHorizontal: DimensionHelper.wp("0.6%")
                     }}>
-                    ›
+                    {crumbSeparator()}
                   </Text>
                 )}
               </View>
@@ -471,7 +472,7 @@ export const CbnTodayScreen = (props: Props) => {
                   }}
                   underlayColor="transparent"
                   ref={(el: any) => { cardNodes[file.id] = el; }}
-                  {...({ nextFocusRight: (colIndex === 2 || index === pickerLesson.files.length - 1) && cardNodes[file.id] ? rnFindNodeHandle(cardNodes[file.id]) : undefined } as any)}
+                  {...endFocusStop((colIndex === 2 || index === pickerLesson.files.length - 1) && cardNodes[file.id] ? rnFindNodeHandle(cardNodes[file.id]) : undefined)}
                   onPress={() => playLesson(pickerLesson, index)}
                   onFocus={() => {
                     CachedData.cardFocused = true;
@@ -516,7 +517,7 @@ export const CbnTodayScreen = (props: Props) => {
                         </View>
                       )}
                       {isVideo && file.thumbnail && (
-                        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, justifyContent: "center", alignItems: "center" }}>
+                        <View style={{ position: "absolute", top: 0, start: 0, end: 0, bottom: 0, justifyContent: "center", alignItems: "center" }}>
                           <View style={{ backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 30, padding: 8 }}>
                             <Icon name="play-arrow" size={DimensionHelper.wp("3%")} color="#fff" />
                           </View>
@@ -640,7 +641,7 @@ export const CbnTodayScreen = (props: Props) => {
         badgeText={t("cbnToday.currentLesson", "Current Lesson")}
         dateText={headerDate()}
       />
-      <LinearGradient colors={[Colors.background, Colors.surface, Colors.surfaceDark]} style={{ flex: 1, width: "100%", alignItems: "flex-start", justifyContent: "flex-start", paddingTop: DimensionHelper.hp("1%"), paddingLeft: DimensionHelper.wp("1%") }}>
+      <LinearGradient colors={[Colors.background, Colors.surface, Colors.surfaceDark]} style={{ flex: 1, width: "100%", alignItems: "flex-start", justifyContent: "flex-start", paddingTop: DimensionHelper.hp("1%"), paddingStart: DimensionHelper.wp("1%") }}>
         {slots.length <= 1 && (
           // No category choice to make: either the site has a single school type with nothing
           // scheduled today (one with a lesson opens it directly), or none is known yet.
